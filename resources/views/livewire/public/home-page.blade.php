@@ -1,4 +1,4 @@
-@push('styles')
+﻿@push('styles')
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
@@ -53,275 +53,310 @@
         letter-spacing: -0.025em;
     }
 
-  /* === HERO 3D STAGE & ATMOSPHERIC DEPTH === */
-.aq-hero {
-    position: relative;
-    height: 100svh;
-    min-height: 660px;
-    overflow: hidden;
-    isolation: isolate;
-    background: var(--bg);
-}
-
-.aq-hero-light {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background:
-        radial-gradient(circle at 50% 36%, rgba(56, 189, 248, 0.20) 0%, transparent 44%),
-        radial-gradient(circle at 14% 72%, rgba(52, 211, 153, 0.13) 0%, transparent 42%),
-        radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.11) 0%, transparent 38%),
-        radial-gradient(circle at 50% 36%, transparent 150px, rgba(56, 189, 248, 0.14) 151px, transparent 152px),
-        radial-gradient(circle at 50% 36%, transparent 250px, rgba(56, 189, 248, 0.09) 251px, transparent 252px),
-        radial-gradient(circle at 50% 36%, transparent 360px, rgba(52, 211, 153, 0.07) 361px, transparent 362px),
-        radial-gradient(circle, rgba(243, 241, 236, 0.12) 1px, transparent 1px) 0 0 / 28px 28px;
-}
-
-[data-theme="light"] .aq-hero-light {
-    background:
-        radial-gradient(circle at 50% 36%, rgba(3, 105, 161, 0.16) 0%, transparent 46%),
-        radial-gradient(circle at 14% 72%, rgba(4, 120, 87, 0.12) 0%, transparent 42%),
-        radial-gradient(circle at 50% 36%, transparent 150px, rgba(3, 105, 161, 0.14) 151px, transparent 152px),
-        radial-gradient(circle at 50% 36%, transparent 250px, rgba(3, 105, 161, 0.08) 251px, transparent 252px),
-        radial-gradient(circle, rgba(15, 23, 42, 0.14) 1px, transparent 1px) 0 0 / 28px 28px;
-}
-
-.aq-stage {
-    position: absolute;
-    z-index: 1;
-    left: 0;
-    right: 0;
-    top: 24%;
-    height: 32%;
-    perspective: 1000px;
-    perspective-origin: 50% 50%;
-    cursor: grab;
-}
-.aq-stage:active { cursor: grabbing; }
-
-.aq-band {
-    position: absolute;
-    inset: 0;
-    transform-style: preserve-3d;
-    will-change: transform;
-}
-
-.aq-card {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: clamp(160px, 16.5vw, 270px);
-    aspect-ratio: 3 / 2;
-    margin: 0;
-    padding: 14px 16px;
-    border-radius: 12px;
-    border: 1px solid var(--blue-line);
-    background: linear-gradient(160deg, var(--surface-2) 0%, var(--surface) 100%);
-    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
-    backface-visibility: hidden;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    will-change: transform, opacity;
-    transition: border-color 200ms cubic-bezier(0.2, 0, 0, 1);
-}
-[data-theme="light"] .aq-card {
-    box-shadow: 0 18px 36px rgba(15, 23, 42, 0.10);
-}
-.aq-card-tag {
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--blue);
-}
-.aq-card-title {
-    font-size: 12.5px;
-    font-weight: 500;
-    line-height: 1.3;
-    color: var(--ink);
-}
-
-.aq-fig {
-    position: absolute;
-    z-index: 2;
-    left: 50%;
-    bottom: 0;
-    height: 82svh;
-    aspect-ratio: 1 / 1;
-    transform: translate3d(-50%, 0, 0);
-    pointer-events: none;
-    will-change: transform;
-}
-.aq-fig img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: center bottom;
-    filter: drop-shadow(0 0 28px rgba(56, 189, 248, 0.22)) drop-shadow(0 24px 40px rgba(0, 0, 0, 0.65));
-}
-[data-theme="light"] .aq-fig img {
-    filter: drop-shadow(0 16px 32px rgba(15, 23, 42, 0.22));
-}
-
-.aq-grade {
-    position: absolute;
-    inset: 0;
-    z-index: 4;
-    pointer-events: none;
-    background:
-        linear-gradient(180deg, rgba(10, 12, 16, 0) 60%, rgba(10, 12, 16, 0.78) 86%, var(--bg) 100%),
-        radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
-}
-[data-theme="light"] .aq-grade {
-    background:
-        linear-gradient(180deg, rgba(248, 247, 244, 0) 60%, rgba(248, 247, 244, 0.84) 86%, var(--bg) 100%),
-        radial-gradient(120% 90% at 50% 40%, transparent 62%, rgba(15, 23, 42, 0.05) 100%);
-}
-
-.aq-intro {
-    position: absolute;
-    z-index: 6;
-    left: 4vw;
-    bottom: 5.5svh;
-    width: min(580px, 46vw);
-}
-.aq-kicker {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 14px;
-    color: var(--dim);
-    font-size: 11.5px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-}
-.aq-kicker i { width: 22px; height: 1px; background: var(--blue); }
-.aq-intro h1 {
-    margin: 0;
-    font-weight: 400;
-    font-size: clamp(36px, 4.2vw, 62px);
-    line-height: 1.03;
-}
-.aq-intro h1 em { display: block; color: var(--blue); }
-.aq-intro-text {
-    margin: 18px 0 0;
-    max-width: 420px;
-    color: var(--dim);
-    font-size: 15px;
-    line-height: 1.55;
-}
-
-.aq-hero-stats {
-    position: absolute;
-    z-index: 6;
-    right: 4vw;
-    bottom: 6.5svh;
-    width: 245px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-.aq-hero-stats li {
-    display: grid;
-    grid-template-columns: 92px 1fr;
-    align-items: baseline;
-    padding: 13px 0;
-    border-top: 1px solid var(--line);
-}
-.aq-hero-stats li:last-child { border-bottom: 1px solid var(--line); }
-.aq-hero-stats b { font-weight: 500; font-size: 23px; letter-spacing: -0.03em; color: var(--ink); }
-.aq-hero-stats span { color: var(--dim); font-size: 12px; line-height: 1.35; }
-
-/* === SECTION HAIRLINE TOKENS & REVEAL MOTION === */
-.aq-sec {
-    position: relative;
-    overflow: hidden;
-    border-top: 1px solid var(--line);
-    background: var(--bg);
-}
-.aq-sec-even { background: var(--pane-bg); }
-.aq-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--blue);
-    font-weight: 600;
-}
-.aq-eyebrow::before { content: ""; width: 18px; height: 1px; background: var(--blue); }
-.aq-num-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-    background: var(--blue-soft);
-    color: var(--blue);
-    font-weight: 600;
-    font-size: 13px;
-    border: 1px solid var(--blue-line);
-}
-.aq-erd-chip {
-    font-size: 10.5px;
-    letter-spacing: 0.06em;
-    padding: 4px 9px;
-    border-radius: 6px;
-    background: var(--nav-pill-bg);
-    border: 1px solid var(--line);
-    color: var(--dim);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-.aq-pill-live {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 13px;
-    border-radius: 9999px;
-    font-size: 12px;
-    font-weight: 500;
-    background: var(--blue-soft);
-    color: var(--blue);
-    border: 1px solid var(--blue-line);
-}
-.aq-pill-live > span:first-child {
-    animation: aq-pulse 1.8s cubic-bezier(0.2, 0, 0, 1) infinite;
-}
-@keyframes aq-pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.35; transform: scale(1.35); }
-}
-
-.aq-reveal {
-    opacity: 0;
-    transform: translateY(18px);
-    transition: opacity 280ms cubic-bezier(0.2, 0, 0, 1), transform 280ms cubic-bezier(0.2, 0, 0, 1);
-}
-.aq-reveal.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-@media (max-width: 760px) {
-    .aq-hero { min-height: 720px; }
-    .aq-stage { top: 18%; height: 22%; perspective: 650px; }
-    .aq-card { width: 132px; padding: 10px 12px; }
-    .aq-fig { height: 56svh; bottom: 34svh; }
-    .aq-intro { left: 20px; right: 20px; width: auto; bottom: 28px; }
-    .aq-hero-stats { display: none; }
-
+    /* === HERO 3D STAGE & ATMOSPHERIC DEPTH === */
+    .aq-hero {
+        position: relative;
+        height: 100svh;
+        min-height: 660px;
+        overflow: hidden;
+        isolation: isolate;
+        background: var(--bg);
     }
-</style>
+
+    .aq-hero-light {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background:
+            radial-gradient(circle at 50% 36%, rgba(56, 189, 248, 0.20) 0%, transparent 44%),
+            radial-gradient(circle at 14% 72%, rgba(52, 211, 153, 0.13) 0%, transparent 42%),
+            radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.11) 0%, transparent 38%),
+            radial-gradient(circle at 50% 36%, transparent 150px, rgba(56, 189, 248, 0.14) 151px, transparent 152px),
+            radial-gradient(circle at 50% 36%, transparent 250px, rgba(56, 189, 248, 0.09) 251px, transparent 252px),
+            radial-gradient(circle at 50% 36%, transparent 360px, rgba(52, 211, 153, 0.07) 361px, transparent 362px),
+            radial-gradient(circle, rgba(243, 241, 236, 0.12) 1px, transparent 1px) 0 0 / 28px 28px;
+    }
+
+    [data-theme="light"] .aq-hero-light {
+        background:
+            radial-gradient(circle at 50% 36%, rgba(3, 105, 161, 0.16) 0%, transparent 46%),
+            radial-gradient(circle at 14% 72%, rgba(4, 120, 87, 0.12) 0%, transparent 42%),
+            radial-gradient(circle at 50% 36%, transparent 150px, rgba(3, 105, 161, 0.14) 151px, transparent 152px),
+            radial-gradient(circle at 50% 36%, transparent 250px, rgba(3, 105, 161, 0.08) 251px, transparent 252px),
+            radial-gradient(circle, rgba(15, 23, 42, 0.14) 1px, transparent 1px) 0 0 / 28px 28px;
+    }
+
+    .aq-stage {
+        position: absolute;
+        z-index: 1;
+        left: 0;
+        right: 0;
+        top: 24%;
+        height: 32%;
+        perspective: 1000px;
+        perspective-origin: 50% 50%;
+        cursor: grab;
+    }
+    .aq-stage:active { cursor: grabbing; }
+
+    .aq-band {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        will-change: transform;
+    }
+
+    .aq-card {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: clamp(160px, 16.5vw, 270px);
+        aspect-ratio: 3 / 2;
+        margin: 0;
+        padding: 14px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--blue-line);
+        background: linear-gradient(160deg, var(--surface-2) 0%, var(--surface) 100%);
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+        backface-visibility: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        will-change: transform, opacity;
+        transition: border-color 200ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    [data-theme="light"] .aq-card {
+        box-shadow: 0 18px 36px rgba(15, 23, 42, 0.10);
+    }
+    .aq-card-tag {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--blue);
+    }
+    .aq-card-title {
+        font-size: 12.5px;
+        font-weight: 500;
+        line-height: 1.3;
+        color: var(--ink);
+    }
+
+    .aq-fig {
+        position: absolute;
+        z-index: 2;
+        left: 50%;
+        bottom: 0;
+        height: 82svh;
+        aspect-ratio: 1 / 1;
+        transform: translate3d(-50%, 0, 0);
+        pointer-events: none;
+        will-change: transform;
+    }
+    .aq-fig img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: center bottom;
+        filter: drop-shadow(0 0 28px rgba(56, 189, 248, 0.22)) drop-shadow(0 24px 40px rgba(0, 0, 0, 0.65));
+    }
+    [data-theme="light"] .aq-fig img {
+        filter: drop-shadow(0 16px 32px rgba(15, 23, 42, 0.22));
+    }
+
+    .aq-grade {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        pointer-events: none;
+        background:
+            linear-gradient(180deg, rgba(10, 12, 16, 0) 60%, rgba(10, 12, 16, 0.78) 86%, var(--bg) 100%),
+            radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+    }
+    [data-theme="light"] .aq-grade {
+        background:
+            linear-gradient(180deg, rgba(248, 247, 244, 0) 60%, rgba(248, 247, 244, 0.84) 86%, var(--bg) 100%),
+            radial-gradient(120% 90% at 50% 40%, transparent 62%, rgba(15, 23, 42, 0.05) 100%);
+    }
+
+    .aq-intro {
+        position: absolute;
+        z-index: 6;
+        left: 4vw;
+        bottom: 5.5svh;
+        width: min(580px, 46vw);
+    }
+    .aq-kicker {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 14px;
+        color: var(--dim);
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+    .aq-kicker i { width: 22px; height: 1px; background: var(--blue); }
+    .aq-intro h1 {
+        margin: 0;
+        font-weight: 400;
+        font-size: clamp(36px, 4.2vw, 62px);
+        line-height: 1.03;
+    }
+    .aq-intro h1 em { display: block; color: var(--blue); }
+    .aq-intro-text {
+        margin: 18px 0 0;
+        max-width: 420px;
+        color: var(--dim);
+        font-size: 15px;
+        line-height: 1.55;
+    }
+
+    .aq-hero-stats {
+        position: absolute;
+        z-index: 6;
+        right: 4vw;
+        bottom: 6.5svh;
+        width: 245px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .aq-hero-stats li {
+        display: grid;
+        grid-template-columns: 92px 1fr;
+        align-items: baseline;
+        padding: 13px 0;
+        border-top: 1px solid var(--line);
+    }
+    .aq-hero-stats li:last-child { border-bottom: 1px solid var(--line); }
+    .aq-hero-stats b { font-weight: 500; font-size: 23px; letter-spacing: -0.03em; color: var(--ink); }
+    .aq-hero-stats span { color: var(--dim); font-size: 12px; line-height: 1.35; }
+
+    /* === SECTION HAIRLINE TOKENS & REVEAL MOTION === */
+    .aq-sec {
+        position: relative;
+        overflow: hidden;
+        border-top: 1px solid var(--line);
+        background: var(--bg);
+    }
+    .aq-sec-even { background: var(--pane-bg); }
+    .aq-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--blue);
+        font-weight: 600;
+    }
+    .aq-eyebrow::before { content: ""; width: 18px; height: 1px; background: var(--blue); }
+    .aq-num-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: var(--blue-soft);
+        color: var(--blue);
+        font-weight: 600;
+        font-size: 13px;
+        border: 1px solid var(--blue-line);
+    }
+    .aq-erd-chip {
+        font-size: 10.5px;
+        letter-spacing: 0.06em;
+        padding: 4px 9px;
+        border-radius: 6px;
+        background: var(--nav-pill-bg);
+        border: 1px solid var(--line);
+        color: var(--dim);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .aq-pill-live {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 13px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 500;
+        background: var(--blue-soft);
+        color: var(--blue);
+        border: 1px solid var(--blue-line);
+    }
+    .aq-pill-live > span:first-child {
+        animation: aq-pulse 1.8s cubic-bezier(0.2, 0, 0, 1) infinite;
+    }
+    @keyframes aq-pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.35; transform: scale(1.35); }
+    }
+
+    .aq-reveal {
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity 280ms cubic-bezier(0.2, 0, 0, 1), transform 280ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .aq-reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* === LEAFLET DARK MODE HARMONIZATION === */
+    .aq-leaflet-wrap .leaflet-tile-pane {
+        filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%);
+    }
+
+    [data-theme="light"] .aq-leaflet-wrap .leaflet-tile-pane {
+        filter: none;
+    }
+
+    .aq-leaflet-wrap .leaflet-control-attribution {
+        background: rgba(10, 12, 16, 0.78) !important;
+        color: rgba(243, 241, 236, 0.72) !important;
+        font-size: 10px;
+    }
+
+    .aq-leaflet-wrap .leaflet-control-attribution a {
+        color: #38BDF8 !important;
+    }
+
+    @media (max-width: 760px) {
+        .aq-hero { min-height: 720px; }
+        .aq-stage { top: 18%; height: 22%; perspective: 650px; }
+        .aq-card { width: 132px; padding: 10px 12px; }
+        .aq-fig { height: 56svh; bottom: 34svh; }
+        .aq-intro { left: 20px; right: 20px; width: auto; bottom: 28px; }
+        .aq-hero-stats { display: none; }
+    }
+    </style>
 @endpush
 
+
 <div>
+    @once
+        <link
+            rel="stylesheet"
+            href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+            integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+            crossorigin=""
+        />
+        <script
+            src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""
+        ></script>
+    @endonce
+
     {{-- 1. HERO SECTION --}}
-    <section class="aq-hero" id="hero" aria-label="Bimbel Aqila Semarang — Bimbingan Belajar Privat &amp; Reguler">
+
+    {{-- 1. HERO SECTION --}}
+    <section class="aq-hero" id="hero" aria-label="Bimbel Aqila Semarang â€” Bimbingan Belajar Privat &amp; Reguler">
         <div class="aq-hero-light" aria-hidden="true"></div>
         <div class="aq-stage" aria-hidden="true">
             <div class="aq-band" id="band"></div>
@@ -374,7 +409,7 @@
                         </div>
                         <h3 class="mt-5 mb-2 text-lg font-medium tracking-[-0.02em] text-[var(--ink)]">Seleksi &amp; Verifikasi CV Mentor</h3>
                         <p class="m-0 text-[13.5px] leading-[1.6] text-[var(--dim)]">
-                            Setiap calon mentor wajib mengunggah CV, ijazah, menentukan bidang ajar TK–SMP, serta radius layanan HomeVisit sebelum disetujui tim Admin.
+                            Setiap calon mentor wajib mengunggah CV, ijazah, menentukan bidang ajar TKâ€“SMP, serta radius layanan HomeVisit sebelum disetujui tim Admin.
                         </p>
                     </div>
                     <div class="flex items-center justify-between border-t border-dashed border-[var(--line)] pt-3.5 text-[11.5px] tabular-nums text-[var(--dim)]">
@@ -450,23 +485,13 @@
                         </span>
                     </div>
 
-                    <div class="relative h-[220px] overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--map-bg)]">
-                        <svg width="100%" height="100%" viewBox="0 0 520 220" fill="none" role="img" aria-label="Peta Simulasi Perjalanan Mentor" class="h-full w-full">
-                            <defs>
-                                <pattern id="aq-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                                    <circle cx="2" cy="2" r="1" fill="currentColor" class="text-[var(--dim)]/25" />
-                                </pattern>
-                            </defs>
-                            <rect width="520" height="220" fill="url(#aq-dot-grid)" />
-                            <path d="M 40 170 Q 180 150 260 110 T 460 55" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" class="text-[var(--dim)]/30" />
-                            <path d="M 40 170 Q 180 150 260 110 T 460 55" stroke="currentColor" stroke-width="3" class="text-[var(--blue)] transition-all duration-500"
-                                :stroke-dasharray="step === 1 ? '120 400' : step === 2 ? '280 400' : '500 400'" />
-                            <circle cx="40" cy="170" r="6" fill="currentColor" class="text-[var(--blue)]" />
-                            <text x="40" y="195" font-size="11" fill="currentColor" class="text-[var(--dim)]">Titik Mentor (Tlogosari)</text>
-                            <circle cx="460" cy="55" r="7" fill="currentColor" class="text-[var(--emerald)]" />
-                            <circle cx="460" cy="55" r="18" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" class="text-[var(--emerald)]/60" />
-                            <text x="365" y="34" font-size="11" fill="currentColor" class="text-[var(--ink)]">Rumah Siswa (Geofence &lt; 200m)</text>
-                        </svg>
+                    <div
+                        wire:ignore
+                        x-data="aqilaHeroMap(() => step)"
+                        x-init="initMap()"
+                        class="relative h-[240px] sm:h-[260px] overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--map-bg)] z-0"
+                    >
+                        <div x-ref="canvas" class="h-full w-full"></div>
                     </div>
 
                     <div class="grid overflow-hidden rounded-[10px] border border-[var(--line)] bg-[var(--surface-2)] text-xs sm:grid-cols-3">
@@ -642,7 +667,7 @@
                 $flows = [
                     '4.1' => [
                         'actor' => 'Orang Tua & Siswa Bimbel Aqila',
-                        'code' => 'TK, SD, SMP • PRIVAT & REGULER',
+                        'code' => 'TK, SD, SMP â€¢ PRIVAT & REGULER',
                         'steps' => [
                             ['01', 'Pilih Jenjang & Mode Belajar', 'Tentukan jenjang TK, SD, atau SMP, pilih Privat atau Reguler, serta mode HomeVisit, Tempat Mentor, atau Online.'],
                             ['02', 'Hitung Jarak & Verifikasi Biaya', 'Sistem menghitung jarak koordinat rumah ke lokasi mentor secara transparan sebelum pembayaran paket dikonfirmasi.'],
@@ -652,7 +677,7 @@
                     ],
                     '4.2' => [
                         'actor' => 'Tim Akademik & Operasional Aqila',
-                        'code' => 'KURASI • MATCHING • ESCROW AUDIT',
+                        'code' => 'KURASI â€¢ MATCHING â€¢ ESCROW AUDIT',
                         'steps' => [
                             ['01', 'Kurasi Berkas & Micro-Teaching', 'Validasi CV, ijazah, bidang keahlian jenjang, serta wawancara kesiapan mengajar calon mentor Semarang.'],
                             ['02', 'Konfigurasi Radius & Tarif', 'Menetapkan zona cakupan kecamatan, ongkos transport per kilometer, dan struktur paket belajar aktif.'],
@@ -662,9 +687,9 @@
                     ],
                     '4.3' => [
                         'actor' => 'Mitra Mentor Terverifikasi',
-                        'code' => 'JADWAL • GEOFENCE • LMS REPORT',
+                        'code' => 'JADWAL â€¢ GEOFENCE â€¢ LMS REPORT',
                         'steps' => [
-                            ['01', 'Lengkapi Profil & Radius Ajar', 'Unggah portofolio mengajar, pilih mata pelajaran TK–SMP, serta atur titik awal keberangkatan HomeVisit.'],
+                            ['01', 'Lengkapi Profil & Radius Ajar', 'Unggah portofolio mengajar, pilih mata pelajaran TKâ€“SMP, serta atur titik awal keberangkatan HomeVisit.'],
                             ['02', 'Terima Penugasan & Susun Jadwal', 'Konfirmasi permintaan siswa yang sesuai keahlian dan sepakati slot hari belajar bersama orang tua.'],
                             ['03', 'Aktifkan Live GPS & Presensi', 'Nyalakan pelacakan menuju rumah siswa dan lakukan validasi kehadiran otomatis saat tiba di radius geofence.'],
                             ['04', 'Input Catatan & Terima Honor', 'Isi ringkasan capaian belajar di LMS setelah sesi berakhir; honor dicairkan otomatis pasca konfirmasi orang tua.'],
@@ -695,8 +720,126 @@
         </div>
     </section>
 </div>
+
 @push('scripts')
 <script>
+window.aqilaHeroMap = function (getStep) {
+    return {
+        map: null,
+        mentorMarker: null,
+        traveledLine: null,
+        waypoints: [
+            [-6.9825, 110.4565], // Step 1: Berangkat (Tlogosari)
+            [-6.9942, 110.4628], // Step 2: Di Jalan (Jl. Majapahit)
+            [-7.0046, 110.4679], // Step 3: Tiba (< 200m dari Rumah Siswa)
+            [-7.0052, 110.4683], // Step 4: Selesai di lokasi siswa
+        ],
+        studentCoords: [-7.0055, 110.4685], // Rumah Siswa (Pedurungan)
+
+        initMap() {
+            if (typeof L === 'undefined' || !this.$refs.canvas) {
+                setTimeout(() => this.initMap(), 150);
+                return;
+            }
+
+            if (this.map) {
+                this.map.remove();
+                this.map = null;
+            }
+
+            this.map = L.map(this.$refs.canvas, {
+                zoomControl: true,
+                scrollWheelZoom: false,
+            }).setView([-6.9940, 110.4625], 14);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap',
+            }).addTo(this.map);
+
+            L.circle(this.studentCoords, {
+                color: '#10b981',
+                fillColor: '#10b981',
+                fillOpacity: 0.18,
+                weight: 2,
+                radius: 200,
+            }).addTo(this.map);
+
+            const studentIcon = L.divIcon({
+                className: '',
+                html: '<div style="width:15px;height:15px;border-radius:9999px;background:#10b981;border:3px solid #ecfdf5;box-shadow:0 0 10px rgba(16,185,129,0.85);"></div>',
+                iconSize: [15, 15],
+                iconAnchor: [7.5, 7.5],
+            });
+
+            L.marker(this.studentCoords, { icon: studentIcon })
+                .addTo(this.map)
+                .bindTooltip('Rumah Siswa (Geofence < 200m)', {
+                    permanent: true,
+                    direction: 'top',
+                    offset: [0, -10],
+                });
+
+            L.polyline([...this.waypoints, this.studentCoords], {
+                color: '#64748b',
+                weight: 3,
+                dashArray: '6, 8',
+            }).addTo(this.map);
+
+            this.traveledLine = L.polyline([this.waypoints[0]], {
+                color: '#38bdf8',
+                weight: 4,
+            }).addTo(this.map);
+
+            const mentorIcon = L.divIcon({
+                className: '',
+                html: '<div style="width:15px;height:15px;border-radius:9999px;background:#38bdf8;border:3px solid #f0f9ff;box-shadow:0 0 12px rgba(56,189,248,0.9);"></div>',
+                iconSize: [15, 15],
+                iconAnchor: [7.5, 7.5],
+            });
+
+            this.mentorMarker = L.marker(this.waypoints[0], { icon: mentorIcon })
+                .addTo(this.map)
+                .bindTooltip('Titik Mentor (Tlogosari)', {
+                    permanent: true,
+                    direction: 'bottom',
+                    offset: [0, 10],
+                });
+
+            this.$watch(() => getStep(), (newStep) => {
+                this.syncStep(newStep);
+            });
+
+            this.syncStep(getStep());
+
+            setTimeout(() => {
+                if (this.map) this.map.invalidateSize();
+            }, 250);
+        },
+
+        syncStep(currentStep) {
+            if (!this.map || !this.mentorMarker) return;
+
+            const idx = Math.min(Math.max((currentStep || 1) - 1, 0), 3);
+            const pos = this.waypoints[idx];
+            const pathSoFar = this.waypoints.slice(0, idx + 1);
+
+            this.mentorMarker.setLatLng(pos);
+            this.traveledLine.setLatLngs(pathSoFar);
+
+            const labels = [
+                'Titik Mentor (Tlogosari)',
+                'Mentor di Jl. Majapahit',
+                'Mentor Tiba (< 200m)',
+                'Sesi Selesai di Lokasi',
+            ];
+
+            this.mentorMarker.setTooltipContent(labels[idx]);
+            this.map.panTo(pos, { animate: true });
+        },
+    };
+};
+
 (() => {
     let rafId = null;
     let observer = null;
@@ -712,7 +855,6 @@
 
         if (!hero || !band) return;
 
-        // 1. Injeksi Kartu 3D Orbit ke dalam #band
         const ringItems = [
             { tag: 'KURASI MENTOR', title: '100% Verifikasi CV, Ijazah & Micro-Teaching' },
             { tag: 'LIVE GPS', title: 'Pantau Perjalanan HomeVisit Real-Time' },
@@ -721,7 +863,7 @@
             { tag: 'ESCROW 24 JAM', title: 'Transparansi Ongkos & Perlindungan Sesi' },
             { tag: 'RAPOR PDF', title: 'Evaluasi Capaian Belajar Berkala Orang Tua' },
             { tag: 'PRIVASI EPHEMERAL', title: 'Data Koordinat GPS Otomatis Terhapus 60m' },
-            { tag: 'SEMARANG & ONLINE', title: 'Cakupan Seluruh Kecamatan & Kelas Daring' }
+            { tag: 'SEMARANG & ONLINE', title: 'Cakupan Seluruh Kecamatan & Kelas Daring' },
         ];
 
         band.innerHTML = ringItems.map(item => `
@@ -734,13 +876,12 @@
         const cards = Array.from(band.children);
         const total = cards.length;
         let angle = 0;
-        let velocity = 0.011; // rad per frame (~60fps)
+        let velocity = 0.011;
         let isDragging = false;
         let lastX = 0;
         let targetMouseX = 0;
         let currentMouseX = 0;
 
-        // Pointer drag untuk memutar cincin 3D secara interaktif
         const stage = band.parentElement;
         stage.addEventListener('pointerdown', (e) => {
             isDragging = true;
@@ -757,7 +898,6 @@
         stage.addEventListener('pointerup', () => { isDragging = false; });
         stage.addEventListener('pointercancel', () => { isDragging = false; });
 
-        // Parallax halus mengikuti gerakan kursor
         hero.addEventListener('pointermove', (e) => {
             if (prefersReduced) return;
             const rect = hero.getBoundingClientRect();
@@ -779,7 +919,7 @@
                 const theta = angle + (i / total) * Math.PI * 2;
                 const x = Math.sin(theta) * radius;
                 const z = Math.cos(theta) * radius;
-                const depthRatio = (z + radius) / (2 * radius); // 0 (belakang) -> 1 (depan)
+                const depthRatio = (z + radius) / (2 * radius);
                 const scale = 0.72 + depthRatio * 0.34;
                 const opacity = 0.22 + depthRatio * 0.78;
 
@@ -800,9 +940,8 @@
 
         renderLoop();
 
-        // 2. Scroll Reveal Stagger untuk Section & Kartu
         if (!prefersReduced && 'IntersectionObserver' in window) {
-            
+            const targets = document.querySelectorAll('.aq-sec article');
             targets.forEach((el, idx) => {
                 el.classList.add('aq-reveal');
                 el.style.transitionDelay = `${(idx % 4) * 55}ms`;
