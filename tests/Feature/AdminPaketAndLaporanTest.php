@@ -133,4 +133,4 @@ it('streams financial csv report and blocks non-admin access to admin pages', fu
     // Non-admin ditolak (403)
     $this->actingAs($siswa)->get(route('admin.paket-belajar'))->assertForbidden();
     $this->actingAs($siswa)->get(route('admin.laporan-keuangan'))->assertForbidden();
-}); 
+});

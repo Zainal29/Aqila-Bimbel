@@ -61,15 +61,15 @@ class LaporanKeuanganPage extends Component
             foreach ($rows as $row) {
                 $pendaftaran = $row->pendaftaran;
                 fputcsv($handle, [
-                    $this->sanitizeCsvCell((string) ($pendaftaran?->kode_pendaftaran ?? '-')),
+                    $this->sanitizeCsvCell((string) ($pendaftaran->kode_pendaftaran ?? '-')),
                     $this->sanitizeCsvCell((string) ($row->external_id ?? '-')),
-                    $this->sanitizeCsvCell((string) ($pendaftaran?->nama_siswa ?? '-')),
-                    $this->sanitizeCsvCell((string) ($pendaftaran?->nama_ortu ?? '-')),
-                    $this->sanitizeCsvCell((string) ($pendaftaran?->paketBelajar?->nama_paket ?? '-')),
+                    $this->sanitizeCsvCell((string) ($pendaftaran->nama_siswa ?? '-')),
+                    $this->sanitizeCsvCell((string) ($pendaftaran->nama_ortu ?? '-')),
+                    $this->sanitizeCsvCell((string) ($pendaftaran->paketBelajar->nama_paket ?? '-')),
                     $this->sanitizeCsvCell((string) ($row->payment_method ?? '-')),
                     $this->sanitizeCsvCell((string) ($row->payment_channel ?? '-')),
-                    (int) round((float) ($pendaftaran?->biaya_kelas ?? 0)),
-                    (int) round((float) ($pendaftaran?->biaya_transport ?? 0)),
+                    (int) round((float) ($pendaftaran->biaya_kelas ?? 0)),
+                    (int) round((float) ($pendaftaran->biaya_transport ?? 0)),
                     (int) round((float) $row->amount),
                     $row->status->label(),
                     $row->paid_at?->format('Y-m-d H:i:s') ?? '-',

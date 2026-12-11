@@ -52,41 +52,44 @@ class LockSlotAndCreateInvoiceAction
      *     is_manual_payment: bool
      * }
      */
-    public function execute(PaketBelajar $paket, array$data): array
+    public function execute(PaketBelajar $paket, array $data): array
     {
-        $hasSchedule = ! empty($data['waktu_mulai']);$waktuMulai = $hasSchedule ? CarbonImmutable::parse($data['waktu_mulai']) : null;
+        $hasSchedule = ! empty($data['waktu_mulai']);
+        $waktuMulai = $hasSchedule ? CarbonImmutable::parse($data['waktu_mulai']) : null;
         $leadTimeHours = (int) config('bimbel.booking_lead_time_hours', 12);
 
         if ($waktuMulai !== null && $waktuMulai->lt(now()->addHours($leadTimeHours))) {
             throw new DomainException("Sesi pertama minimal dijadwalkan {$leadTimeHours} jam dari sekarang.");
         }
 
-        $waktuSelesai =$waktuMulai?->addMinutes(90);
-        $studentLat = (float)$data['latitude'];
-        $studentLng = (float)$data['longitude'];
+        $waktuSelesai = $waktuMulai?->addMinutes(90);
+        $studentLat = (float) $data['latitude'];
+        $studentLng = (float) $data['longitude'];
         $paymentMode = ($data['payment_mode'] ?? 'xendit') === 'manual' ? 'manual' : 'xendit';
 
         return DB::transaction(function () use (
-            $paket,$data,
-            $hasSchedule,$waktuMulai,
-            $waktuSelesai,$studentLat,
-            $studentLng,$paymentMode,
+            $paket, $data,
+            $hasSchedule, $waktuMulai,
+            $waktuSelesai, $studentLat,
+            $studentLng, $paymentMode,
         ): array {
             $kodePendaftaran = 'AQL-'.strtoupper(Str::random(8));
-            $biayaKelas = (float)$paket->harga_paket;
+            $biayaKelas = (float) $paket->harga_paket;
 
             // Alur Simpel Baru: Ortu hanya pilih paket & lokasi (jadwal ditentukan Admin/Mentor pasca-bayar)
-            if (! $hasSchedule) {$nearest = $this->geoMatchingService->findMatchingMentors($studentLat,
-                    $studentLng,$data['materi_dipilih'],
-                    $paket->jenjang->value,$paket->mode_layanan,
+            if (! $hasSchedule) {
+                $nearest = $this->geoMatchingService->findMatchingMentors($studentLat,
+                    $studentLng, $data['materi_dipilih'],
+                    $paket->jenjang->value, $paket->mode_layanan,
                 )->first();
 
                 $distanceKm = $nearest !== null ? (float) $nearest['distance_km'] : 0.0;
-                $transport =$nearest !== null
-                    ? $this->geoMatchingService->calculateTransportFee($distanceKm,$paket)
+                $transport = $nearest !== null
+                    ? $this->geoMatchingService->calculateTransportFee($distanceKm, $paket)
                     : ['total' => 0.0];
 
-                $biayaTransport = (float) $transport['total'];$totalTagihan = $biayaKelas +$biayaTransport;
+                $biayaTransport = (float) $transport['total'];
+                $totalTagihan = $biayaKelas + $biayaTransport;
 
                 $pendaftaran = Pendaftaran::create([
                     'kode_pendaftaran' => $kodePendaftaran,
@@ -112,9 +115,9 @@ class LockSlotAndCreateInvoiceAction
                 $lockMinutes = (int) config('bimbel.slot_lock_minutes', 60);
                 $expiresAt = now()->addMinutes($lockMinutes);
 
-                $pembayaran =$paymentMode === 'manual'
+                $pembayaran = $paymentMode === 'manual'
                     ? $this->issueManualPayment($pendaftaran)
-                    : $this->issueXenditInvoice($pendaftaran,$paket, $lockMinutes,$expiresAt);
+                    : $this->issueXenditInvoice($pendaftaran, $paket, $lockMinutes, $expiresAt);
 
                 return [
                     'pendaftaran' => $pendaftaran,
@@ -126,14 +129,15 @@ class LockSlotAndCreateInvoiceAction
             }
 
             // Alur Terjadwal (Kompatibel dengan booking langsung & test suite)
-            $matched =$this->findAvailableMentor(
-                $paket,$data['materi_dipilih'],
-                $studentLat,$studentLng,
-                $waktuMulai,$waktuSelesai,
-                isset($data['selected_mentor_id']) ? (int)$data['selected_mentor_id'] : null,
+            $matched = $this->findAvailableMentor(
+                $paket, $data['materi_dipilih'],
+                $studentLat, $studentLng,
+                $waktuMulai, $waktuSelesai,
+                isset($data['selected_mentor_id']) ? (int) $data['selected_mentor_id'] : null,
             );
 
-            if ($matched === null) {$pendaftaran = Pendaftaran::create([
+            if ($matched === null) {
+                $pendaftaran = Pendaftaran::create([
                     'kode_pendaftaran' => $kodePendaftaran,
                     'siswa_user_id' => null,
                     'paket_belajar_id' => $paket->id,
@@ -164,11 +168,12 @@ class LockSlotAndCreateInvoiceAction
             }
 
             /** @var Mentor $mentor */
-            $mentor =$matched['mentor'];
-            $distanceKm =$matched['distance_km'];
-            $transport =$this->geoMatchingService->calculateTransportFee($distanceKm,$paket);
+            $mentor = $matched['mentor'];
+            $distanceKm = $matched['distance_km'];
+            $transport = $this->geoMatchingService->calculateTransportFee($distanceKm, $paket);
 
-            $biayaTransport = $transport['total'];$totalTagihan = $biayaKelas +$biayaTransport;
+            $biayaTransport = $transport['total'];
+            $totalTagihan = $biayaKelas + $biayaTransport;
 
             $pendaftaran = Pendaftaran::create([
                 'kode_pendaftaran' => $kodePendaftaran,
@@ -203,9 +208,9 @@ class LockSlotAndCreateInvoiceAction
                 'expires_at' => $expiresAt,
             ]);
 
-            $pembayaran =$paymentMode === 'manual'
+            $pembayaran = $paymentMode === 'manual'
                 ? $this->issueManualPayment($pendaftaran)
-                : $this->issueXenditInvoice($pendaftaran,$paket, $lockMinutes,$expiresAt);
+                : $this->issueXenditInvoice($pendaftaran, $paket, $lockMinutes, $expiresAt);
 
             return [
                 'pendaftaran' => $pendaftaran,
@@ -217,17 +222,19 @@ class LockSlotAndCreateInvoiceAction
         });
     }
 
-    public function recreateInvoice(Pendaftaran $pendaftaran, string$ipAddress): Pembayaran
+    public function recreateInvoice(Pendaftaran $pendaftaran, string $ipAddress): Pembayaran
     {
-        $maxAttempts = (int) config('bimbel.invoice_recreation_max_per_hour', 3);$rateKey = "recreate-invoice:{$pendaftaran->id}:{$ipAddress}";
+        $maxAttempts = (int) config('bimbel.invoice_recreation_max_per_hour', 3);
+        $rateKey = "recreate-invoice:{$pendaftaran->id}:{$ipAddress}";
 
-        if (RateLimiter::tooManyAttempts($rateKey,$maxAttempts)) {
+        if (RateLimiter::tooManyAttempts($rateKey, $maxAttempts)) {
             throw new DomainException('Batas pembuatan ulang invoice tercapai (maksimal 3 kali per jam).');
         }
 
         RateLimiter::hit($rateKey, 3600);
 
-        return DB::transaction(function () use ($pendaftaran): Pembayaran {$lockedPendaftaran = Pendaftaran::query()
+        return DB::transaction(function () use ($pendaftaran): Pembayaran {
+            $lockedPendaftaran = Pendaftaran::query()
                 ->with(['paketBelajar', 'slotLock'])
                 ->whereKey($pendaftaran->id)
                 ->lockForUpdate()
@@ -254,7 +261,8 @@ class LockSlotAndCreateInvoiceAction
             $lockMinutes = (int) config('bimbel.slot_lock_minutes', 60);
             $expiresAt = now()->addMinutes($lockMinutes);
 
-            if ($lockedPendaftaran->slotLock !== null) {$lockedPendaftaran->slotLock->update([
+            if ($lockedPendaftaran->slotLock !== null) {
+                $lockedPendaftaran->slotLock->update([
                     'lock_status' => SlotLockStatus::SoftLocked,
                     'expires_at' => $expiresAt,
                 ]);
@@ -265,8 +273,8 @@ class LockSlotAndCreateInvoiceAction
             ]);
 
             return $this->issueXenditInvoice(
-                $lockedPendaftaran,$lockedPendaftaran->paketBelajar,
-                $lockMinutes,$expiresAt,
+                $lockedPendaftaran, $lockedPendaftaran->paketBelajar,
+                $lockMinutes, $expiresAt,
             );
         });
     }
@@ -310,7 +318,7 @@ class LockSlotAndCreateInvoiceAction
                 (float) $mentor->lokasi->longitude,
             );
 
-            if ($distanceKm > (float)$mentor->lokasi->radius_km) {
+            if ($distanceKm > (float) $mentor->lokasi->radius_km) {
                 return null;
             }
 
@@ -321,21 +329,22 @@ class LockSlotAndCreateInvoiceAction
         }
 
         $candidates = $this->geoMatchingService->findMatchingMentors($studentLat,
-            $studentLng,$materi,
-            $paket->jenjang->value,$paket->mode_layanan,
+            $studentLng, $materi,
+            $paket->jenjang->value, $paket->mode_layanan,
         );
 
-        foreach ($candidates as $candidate) {$lockedMentor = Mentor::query()
+        foreach ($candidates as $candidate) {
+            $lockedMentor = Mentor::query()
                 ->with('lokasi')
                 ->whereKey($candidate['mentor']->id)
                 ->lockForUpdate()
                 ->first();
 
-            if ($lockedMentor === null || !$lockedMentor->is_online) {
+            if ($lockedMentor === null || ! $lockedMentor->is_online) {
                 continue;
             }
 
-            if (! $this->hasSlotOrJadwalConflict($lockedMentor->id, $waktuMulai,$waktuSelesai)) {
+            if (! $this->hasSlotOrJadwalConflict($lockedMentor->id, $waktuMulai, $waktuSelesai)) {
                 return [
                     'mentor' => $lockedMentor,
                     'distance_km' => $candidate['distance_km'],
@@ -346,12 +355,14 @@ class LockSlotAndCreateInvoiceAction
         return null;
     }
 
-    private function hasSlotOrJadwalConflict(int $mentorId, CarbonImmutable $waktuMulai, CarbonImmutable$waktuSelesai): bool
+    private function hasSlotOrJadwalConflict(int $mentorId, CarbonImmutable $waktuMulai, CarbonImmutable $waktuSelesai): bool
     {
         $slotConflict = SlotLock::query()
             ->where('mentor_id', $mentorId)
-            ->where(function ($query): void {$query->where('lock_status', SlotLockStatus::Permanent)
-                    ->orWhere(function ($sub): void {$sub->where('lock_status', SlotLockStatus::SoftLocked)
+            ->where(function ($query): void {
+                $query->where('lock_status', SlotLockStatus::Permanent)
+                    ->orWhere(function ($sub): void {
+                        $sub->where('lock_status', SlotLockStatus::SoftLocked)
                             ->where('expires_at', '>', now());
                     });
             })
@@ -379,7 +390,7 @@ class LockSlotAndCreateInvoiceAction
 
     private function issueManualPayment(Pendaftaran $pendaftaran): Pembayaran
     {
-        $externalId =$pendaftaran->kode_pendaftaran.'-MAN';
+        $externalId = $pendaftaran->kode_pendaftaran.'-MAN';
 
         return Pembayaran::create([
             'pendaftaran_id' => $pendaftaran->id,
@@ -398,11 +409,11 @@ class LockSlotAndCreateInvoiceAction
         Pendaftaran $pendaftaran,
         PaketBelajar $paket,
         int $lockMinutes,
-        \DateTimeInterface$expiresAt,
+        \DateTimeInterface $expiresAt,
     ): Pembayaran {
-        $externalId =$pendaftaran->kode_pendaftaran.'-'.Str::upper(Str::random(4));
+        $externalId = $pendaftaran->kode_pendaftaran.'-'.Str::upper(Str::random(4));
 
-        $invoice =$this->xenditService->createInvoice([
+        $invoice = $this->xenditService->createInvoice([
             'external_id' => $externalId,
             'amount' => (int) round((float) $pendaftaran->total_tagihan),
             'payer_email' => $pendaftaran->email_ortu,

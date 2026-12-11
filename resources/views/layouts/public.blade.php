@@ -9,9 +9,9 @@
             <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
                 <a href="{{ route('home') }}" wire:navigate class="flex items-center gap-3">
                     <img
-                        src="{{ asset('storage/bimbel.png') }}"
+                        src="{{ asset('storage/aqila1.png') }}"
                         alt="Logo Bimbel Aqila"
-                        class="size-10 rounded-xl border border-[#E5DFD3] object-cover shadow-xs"
+                        class="size-14 rounded-xl border border-[#E5DFD3] object-cover shadow-xs"
                     />
                     <div class="leading-tight">
                         <span class="font-display block text-lg font-semibold tracking-tight text-[#0F2922]">
@@ -110,7 +110,7 @@
             {{ $slot }}
         </main>
 
-        <footer class="border-t border-[#E5DFD3] bg-white text-[#3D524B]">
+        <footer class="border-t border-[#E5DFD3] bg-black text-[#3D524B]">
             <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
                 <div class="grid gap-10 lg:grid-cols-12">
                     <div class="space-y-4 lg:col-span-4">
@@ -118,9 +118,9 @@
                             <img
                                 src="{{ asset('storage/bimbel.png') }}"
                                 alt="Logo Bimbel Aqila"
-                                class="size-10 rounded-xl border border-[#E5DFD3] object-cover"
+                                class="size-30 rounded-xl object-cover"
                             />
-                            <span class="font-display text-xl font-semibold text-[#0F2922]">
+                            <span class="font-display text-4xl font-semibold text-[#0F2922]">
                                 Bimbel <span class="text-[#1B6B54]">Aqila</span>
                             </span>
                         </a>

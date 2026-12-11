@@ -257,7 +257,7 @@ class DashboardPage extends Component
         $mapMentors = $activeMentors
             ->filter(fn (Mentor $m): bool => $m->lokasi !== null)
             ->map(fn (Mentor $m): array => [
-                'name' => $m->user?->name ?? "Mentor #{$m->id}",
+                'name' => $m->user->name ?? "Mentor #{$m->id}",
                 'lat' => (float) $m->lokasi->latitude,
                 'lng' => (float) $m->lokasi->longitude,
                 'radius_m' => (int) round((float) $m->lokasi->radius_km * 1000),
