@@ -1,0 +1,591 @@
+@import 'tailwindcss';
+@import '../../vendor/livewire/flux/dist/flux.css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Inter Tight', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-aqila-blue: #38bdf8;
+    --color-aqila-blue-deep: #0ea5e9;
+    --color-aqila-emerald: #34d399;
+
+    --color-zinc-50: #fafafa;
+    --color-zinc-100: #f5f5f5;
+    --color-zinc-200: #e5e5e5;
+    --color-zinc-300: #d4d4d4;
+    --color-zinc-400: #a3a3a3;
+    --color-zinc-500: #737373;
+    --color-zinc-600: #525252;
+    --color-zinc-700: #404040;
+    --color-zinc-800: #262626;
+    --color-zinc-900: #171717;
+    --color-zinc-950: #0a0a0b;
+
+    --color-accent: #0284c7;
+    --color-accent-content: #0284c7;
+    --color-accent-foreground: var(--color-white);
+}
+
+:root {
+    --bg: #0a0a0b;
+    --surface: #121215;
+    --surface-2: #18181c;
+    --pane-bg: #0e0e11;
+    --footer-bg: #070708;
+    --map-bg: #09090b;
+    --ink: #f2efe9;
+    --dim: rgba(242, 239, 233, 0.62);
+    --line: rgba(242, 239, 233, 0.14);
+    --amber: #38bdf8;
+    --blue: #38bdf8;
+    --blue-deep: #0ea5e9;
+    --blue-soft: rgba(56, 189, 248, 0.12);
+    --blue-line: rgba(56, 189, 248, 0.38);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.12);
+    --nav-pill-bg: rgba(255, 255, 255, 0.04);
+    --motif-dot: rgba(148, 163, 184, 0.14);
+    --motif-grid: rgba(56, 189, 248, 0.035);
+    --motif-glow: rgba(56, 189, 248, 0.055);
+}
+
+[data-theme='light'] {
+    --bg: #f9f8f6;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --pane-bg: #f4f6f9;
+    --footer-bg: #f2f4f7;
+    --map-bg: #eef4fa;
+    --ink: #0a0a0b;
+    --dim: rgba(10, 10, 11, 0.68);
+    --line: #0a0a0b;
+    --amber: #0284c7;
+    --blue: #0284c7;
+    --blue-deep: #0369a1;
+    --blue-soft: rgba(2, 132, 199, 0.10);
+    --blue-line: #0a0a0b;
+    --emerald: #059669;
+    --emerald-soft: rgba(5, 150, 105, 0.10);
+    --nav-pill-bg: #ffffff;
+    --motif-dot: rgba(56, 189, 248, 0.34);
+    --motif-grid: rgba(56, 189, 248, 0.11);
+    --motif-glow: rgba(56, 189, 248, 0.14);
+}
+
+@layer theme {
+    .dark {
+        --color-accent: #38bdf8;
+        --color-accent-content: #38bdf8;
+        --color-accent-foreground: #0a0a0b;
+    }
+}
+
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+
+    html,
+    body {
+        overflow-x: clip;
+        background-color: var(--bg);
+        color: var(--ink);
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    .aq-sec {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        border-top: 1px solid var(--line);
+        background-color: var(--bg);
+        background-image:
+            radial-gradient(circle at 88% 14%, rgba(56, 189, 248, 0.15) 0%, transparent 44%),
+            radial-gradient(circle at 10% 84%, rgba(52, 211, 153, 0.11) 0%, transparent 42%),
+            radial-gradient(circle at 88% 14%, transparent 118px, rgba(56, 189, 248, 0.11) 119px, transparent 120px),
+            radial-gradient(circle at 88% 14%, transparent 196px, rgba(56, 189, 248, 0.07) 197px, transparent 198px),
+            radial-gradient(circle at 10% 84%, transparent 92px, rgba(52, 211, 153, 0.09) 93px, transparent 94px),
+            radial-gradient(circle, var(--motif-dot) 1px, transparent 1px);
+        background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+    }
+
+    .aq-sec-even {
+        background-image:
+            radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.15) 0%, transparent 44%),
+            radial-gradient(circle at 88% 82%, rgba(52, 211, 153, 0.11) 0%, transparent 42%),
+            radial-gradient(circle at 12% 18%, transparent 124px, rgba(56, 189, 248, 0.11) 125px, transparent 126px),
+            radial-gradient(circle at 88% 82%, transparent 96px, rgba(52, 211, 153, 0.09) 97px, transparent 98px),
+            radial-gradient(circle at 88% 82%, transparent 172px, rgba(52, 211, 153, 0.06) 173px, transparent 174px),
+            radial-gradient(circle, var(--motif-dot) 1px, transparent 1px);
+    }
+
+    .aq-hero-bg {
+        background:
+            radial-gradient(circle at 50% 36%, rgba(56, 189, 248, 0.22) 0%, transparent 44%),
+            radial-gradient(circle at 14% 72%, rgba(52, 211, 153, 0.14) 0%, transparent 42%),
+            radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.12) 0%, transparent 38%),
+            radial-gradient(circle at 50% 36%, transparent 150px, rgba(56, 189, 248, 0.14) 151px, transparent 152px),
+            radial-gradient(circle at 50% 36%, transparent 250px, rgba(56, 189, 248, 0.09) 251px, transparent 252px),
+            radial-gradient(circle at 50% 36%, transparent 360px, rgba(52, 211, 153, 0.07) 361px, transparent 362px),
+            radial-gradient(circle, var(--motif-dot) 1px, transparent 1px) 0 0 / 28px 28px,
+            radial-gradient(80% 70% at 50% 40%, #1a1a1c 0%, #0a0a0b 70%);
+    }
+
+    [data-theme='light'] .aq-hero-bg {
+        background:
+            radial-gradient(circle at 50% 36%, rgba(56, 189, 248, 0.22) 0%, transparent 46%),
+            radial-gradient(circle at 14% 72%, rgba(16, 185, 129, 0.14) 0%, transparent 42%),
+            radial-gradient(circle at 50% 36%, transparent 150px, rgba(2, 132, 199, 0.14) 151px, transparent 152px),
+            radial-gradient(circle at 50% 36%, transparent 250px, rgba(2, 132, 199, 0.09) 251px, transparent 252px),
+            radial-gradient(circle, rgba(56, 189, 248, 0.20) 1px, transparent 1px) 0 0 / 28px 28px,
+            radial-gradient(85% 75% at 50% 42%, #ffffff 0%, #eef5fb 78%);
+    }
+
+    /* 1:1 Stitch Hero Stage, 3D Curved Band & Central Figure */
+    .aq-hero {
+        position: relative;
+        height: 100svh;
+        min-height: 660px;
+        overflow: hidden;
+        isolation: isolate;
+        background: var(--bg);
+    }
+
+    .aq-hero-light {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        background:
+            radial-gradient(circle at 50% 36%, rgba(56, 189, 248, 0.22) 0%, transparent 44%),
+            radial-gradient(circle at 14% 72%, rgba(52, 211, 153, 0.14) 0%, transparent 42%),
+            radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.12) 0%, transparent 38%),
+            radial-gradient(circle at 50% 36%, transparent 150px, rgba(56, 189, 248, 0.14) 151px, transparent 152px),
+            radial-gradient(circle at 50% 36%, transparent 250px, rgba(56, 189, 248, 0.09) 251px, transparent 252px),
+            radial-gradient(circle at 50% 36%, transparent 360px, rgba(52, 211, 153, 0.07) 361px, transparent 362px),
+            radial-gradient(circle, var(--motif-dot) 1px, transparent 1px) 0 0 / 28px 28px,
+            radial-gradient(80% 70% at 50% 40%, #1a1a1c 0%, #0a0a0b 70%);
+    }
+
+    [data-theme='light'] .aq-hero-light {
+        background:
+            radial-gradient(circle at 50% 36%, rgba(56, 189, 248, 0.22) 0%, transparent 46%),
+            radial-gradient(circle at 14% 72%, rgba(16, 185, 129, 0.14) 0%, transparent 42%),
+            radial-gradient(circle at 50% 36%, transparent 150px, rgba(2, 132, 199, 0.14) 151px, transparent 152px),
+            radial-gradient(circle at 50% 36%, transparent 250px, rgba(2, 132, 199, 0.09) 251px, transparent 252px),
+            radial-gradient(circle, rgba(56, 189, 248, 0.20) 1px, transparent 1px) 0 0 / 28px 28px,
+            radial-gradient(85% 75% at 50% 42%, #ffffff 0%, #eef5fb 78%);
+    }
+
+    .aq-stage {
+        position: absolute;
+        z-index: 1;
+        left: 0;
+        right: 0;
+        top: 26%;
+        height: 30%;
+        perspective: 1000px;
+        perspective-origin: 50% 50%;
+    }
+
+    .aq-band {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        will-change: transform;
+    }
+
+    .aq-stage-card {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        margin: 0;
+        width: clamp(150px, 17vw, 300px);
+        aspect-ratio: 3 / 2;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #151517;
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+        backface-visibility: hidden;
+        will-change: transform, opacity;
+    }
+
+    [data-theme='light'] .aq-stage-card {
+        background: #1e293b;
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    }
+
+    .aq-stage-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        filter: saturate(0.75) brightness(0.55);
+    }
+
+    [data-theme='light'] .aq-stage-card img {
+        filter: saturate(0.88) brightness(0.72);
+    }
+
+    .aq-stage-card::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(10, 10, 11, 0.15), rgba(10, 10, 11, 0.45) 50%, rgba(10, 10, 11, 0.92) 100%);
+    }
+
+    [data-theme='light'] .aq-stage-card::after {
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.05), rgba(15, 23, 42, 0.38) 52%, rgba(15, 23, 42, 0.88) 100%);
+    }
+
+    .aq-card-meta {
+        position: absolute;
+        z-index: 2;
+        left: 12px;
+        right: 12px;
+        bottom: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .aq-card-tag {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #38bdf8;
+    }
+
+    .aq-card-title {
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.25;
+        color: #f2efe9;
+    }
+
+    .aq-fig {
+        position: absolute;
+        z-index: 2;
+        left: 50%;
+        bottom: 0;
+        height: 82svh;
+        aspect-ratio: 1 / 1;
+        translate: -50% 0;
+        pointer-events: none;
+        will-change: transform;
+    }
+
+    .aq-fig img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: contain;
+        object-position: center bottom;
+        filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.28)) drop-shadow(0 0 34px rgba(251, 191, 36, 0.24)) drop-shadow(0 0 68px rgba(245, 158, 11, 0.18)) drop-shadow(0 24px 40px rgba(0, 0, 0, 0.65));
+    }
+
+    [data-theme='light'] .aq-fig img {
+        filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.26)) drop-shadow(0 20px 42px rgba(15, 23, 42, 0.34)) drop-shadow(0 0 28px rgba(15, 23, 42, 0.16));
+    }
+
+    .aq-grade {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        pointer-events: none;
+        background:
+            linear-gradient(180deg, rgba(10, 10, 11, 0) 62%, rgba(10, 10, 11, 0.75) 86%, #0a0a0b 100%),
+            radial-gradient(120% 90% at 50% 40%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%);
+    }
+
+    [data-theme='light'] .aq-grade {
+        background:
+            linear-gradient(180deg, rgba(249, 248, 246, 0) 62%, rgba(249, 248, 246, 0.84) 86%, #f9f8f6 100%),
+            radial-gradient(120% 90% at 50% 40%, rgba(255, 255, 255, 0) 62%, rgba(17, 24, 39, 0.06) 100%);
+    }
+
+    .aq-intro {
+        position: absolute;
+        z-index: 6;
+        left: 4vw;
+        bottom: 5.5svh;
+        width: min(580px, 44vw);
+    }
+
+    .aq-kicker {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 16px;
+        color: var(--dim);
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+
+    .aq-kicker i {
+        width: 22px;
+        height: 1px;
+        background: var(--amber);
+    }
+
+    .aq-intro h1 {
+        margin: 0;
+        font-weight: 500;
+        font-size: clamp(36px, 4.2vw, 64px);
+        line-height: 1.02;
+        letter-spacing: -0.04em;
+        color: var(--ink);
+    }
+
+    .aq-intro h1 em {
+        display: block;
+        font-style: normal;
+        color: var(--amber);
+    }
+
+    .aq-intro-text {
+        margin: 20px 0 0;
+        max-width: 390px;
+        color: var(--dim);
+        font-size: 15px;
+        line-height: 1.55;
+    }
+
+    .aq-hero-stats {
+        position: absolute;
+        z-index: 6;
+        right: 4vw;
+        bottom: 7svh;
+        width: 240px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .aq-hero-stats li {
+        display: grid;
+        grid-template-columns: 92px 1fr;
+        align-items: baseline;
+        padding: 14px 0;
+        border-top: 1px solid var(--line);
+    }
+
+    .aq-hero-stats li:last-child {
+        border-bottom: 1px solid var(--line);
+    }
+
+    .aq-hero-stats b {
+        font-weight: 500;
+        font-size: 24px;
+        letter-spacing: -0.04em;
+        color: var(--ink);
+    }
+
+    .aq-hero-stats span {
+        color: var(--dim);
+        font-size: 12px;
+        line-height: 1.35;
+    }
+
+    @media (max-width: 760px) {
+        .aq-hero {
+            min-height: 720px;
+        }
+        .aq-stage {
+            top: 19%;
+            height: 21%;
+            perspective: 600px;
+        }
+        .aq-stage-card {
+            width: 126px;
+            border-radius: 8px;
+        }
+        .aq-fig {
+            height: 60svh;
+            bottom: 32svh;
+        }
+        .aq-intro {
+            left: 20px;
+            right: 20px;
+            width: auto;
+            bottom: 34px;
+        }
+        .aq-intro h1 {
+            font-size: 40px;
+        }
+        .aq-intro-text {
+            font-size: 14px;
+            margin-top: 14px;
+        }
+        .aq-hero-stats {
+            display: none;
+        }
+    }
+
+    .aq-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--blue);
+        font-weight: 600;
+    }
+
+    .aq-eyebrow::before {
+        content: '';
+        width: 18px;
+        height: 1px;
+        background: var(--blue);
+    }
+
+    .aq-num-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: var(--blue-soft);
+        color: var(--blue);
+        font-weight: 600;
+        font-size: 13px;
+        border: 1px solid var(--blue-line);
+    }
+
+    .aq-erd-chip {
+        font-size: 10.5px;
+        letter-spacing: 0.06em;
+        padding: 4px 9px;
+        border-radius: 6px;
+        background: var(--nav-pill-bg);
+        border: 1px solid var(--line);
+        color: var(--dim);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .aq-pill-live {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 13px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 500;
+        background: var(--blue-soft);
+        color: var(--blue);
+        border: 1px solid var(--blue-line);
+    }
+
+    .aq-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 13px 22px;
+        border-radius: 99px;
+        border: none;
+        background: var(--ink);
+        color: var(--bg);
+        font-weight: 500;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background-color 200ms cubic-bezier(0.2, 0, 0, 1), color 200ms cubic-bezier(0.2, 0, 0, 1), opacity 200ms ease;
+    }
+
+    .aq-btn-primary:hover {
+        background: var(--blue);
+        color: #ffffff;
+    }
+
+    .aq-btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 13px 20px;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--ink);
+        font-size: 14px;
+        cursor: pointer;
+        transition: border-color 200ms cubic-bezier(0.2, 0, 0, 1), color 200ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .aq-btn-ghost:hover {
+        border-color: var(--blue);
+        color: var(--blue);
+    }
+
+    .aq-footer {
+        --ink: #f2efe9;
+        --dim: rgba(242, 239, 233, 0.62);
+        --line: rgba(242, 239, 233, 0.14);
+        --amber: #38bdf8;
+        --blue: #38bdf8;
+        position: relative;
+        overflow: hidden;
+        border-top: 1px solid rgba(56, 189, 248, 0.28);
+        background-color: #070708;
+        background-image:
+            radial-gradient(circle at 84% 16%, rgba(56, 189, 248, 0.16) 0%, transparent 46%),
+            radial-gradient(circle at 14% 82%, rgba(52, 211, 153, 0.11) 0%, transparent 44%),
+            radial-gradient(circle at 84% 16%, transparent 118px, rgba(56, 189, 248, 0.12) 119px, transparent 120px),
+            radial-gradient(circle at 84% 16%, transparent 196px, rgba(56, 189, 248, 0.07) 197px, transparent 198px),
+            radial-gradient(circle, rgba(56, 189, 248, 0.15) 1px, transparent 1px);
+        background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+        color: var(--dim);
+    }
+
+    .aq-monolith-word {
+        font-size: clamp(32px, 6.2vw, 92px);
+        font-weight: 500;
+        letter-spacing: -0.05em;
+        line-height: 0.9;
+        color: rgba(242, 239, 233, 0.13);
+        user-select: none;
+        white-space: nowrap;
+    }
+
+    .aq-monolith-word i {
+        font-style: normal;
+        color: rgba(56, 189, 248, 0.65);
+    }
+}
+
+[data-flux-field]:not(ui-radio, ui-checkbox) {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply !mb-0 !leading-tight;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
