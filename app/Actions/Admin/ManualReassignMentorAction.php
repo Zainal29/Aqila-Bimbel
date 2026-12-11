@@ -16,7 +16,6 @@ use App\Models\Mentor;
 use App\Models\Pembayaran;
 use App\Models\Pendaftaran;
 use App\Models\User;
-use BackedEnum;
 use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -49,9 +48,7 @@ class ManualReassignMentorAction
             throw new AuthorizationException('Hanya Admin operasional yang dapat melakukan manual re-assign mentor.');
         }
 
-        $verificationStatus = $mentorPengganti->verification_status instanceof BackedEnum
-            ? $mentorPengganti->verification_status->value
-            : (string) $mentorPengganti->verification_status;
+        $verificationStatus = $mentorPengganti->verification_status->value;
 
         if ($verificationStatus !== 'active') {
             throw new DomainException('Mentor pengganti belum berstatus active.');

@@ -186,7 +186,7 @@ class DashboardPage extends Component
             ->latest()
             ->get();
 
-       $tugasList = Tugas::with(['pengumpulanTugas' => fn ($q) => $q->where('siswa_user_id', $userId)])
+        $tugasList = Tugas::with(['pengumpulanTugas' => fn ($q) => $q->where('siswa_user_id', $userId)])
             ->whereIn('jadwal_id', $jadwalIds)
             ->latest()
             ->get();

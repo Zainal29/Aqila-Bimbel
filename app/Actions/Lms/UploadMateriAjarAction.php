@@ -8,7 +8,6 @@ use App\Enums\MateriVisibility;
 use App\Models\Jadwal;
 use App\Models\MateriAjar;
 use App\Models\Mentor;
-use BackedEnum;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
@@ -72,9 +71,7 @@ class UploadMateriAjarAction
 
     private function ensureActiveMentor(Mentor $mentor): void
     {
-        $status = $mentor->verification_status instanceof BackedEnum
-            ? $mentor->verification_status->value
-            : (string) $mentor->verification_status;
+        $status = $mentor->verification_status->value;
 
         if ($status !== 'active') {
             throw new AuthorizationException('Hanya mentor terverifikasi (active) yang dapat mengelola materi.');

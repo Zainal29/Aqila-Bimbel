@@ -182,7 +182,7 @@ class DashboardPage extends Component
                 throw new RuntimeException('Judul materi dan file PDF/modul wajib diisi.');
             }
 
-            $jenjang = $pendaftaran?->paketBelajar?->jenjang?->value ?? 'SMP';
+            $jenjang = $pendaftaran?->paketBelajar?->jenjang->value ?? 'SMP';
             $action->execute(
                 $mentor,
                 $judul,

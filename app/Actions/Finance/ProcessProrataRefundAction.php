@@ -77,7 +77,7 @@ class ProcessProrataRefundAction
                 throw new DomainException('Refund untuk pendaftaran ini sudah pernah dicatat.');
             }
 
-            $totalPertemuan = max(1, (int) ($lockedPendaftaran->paketBelajar?->jumlah_pertemuan ?? 1));
+            $totalPertemuan = max(1, (int) ($lockedPendaftaran->paketBelajar->jumlah_pertemuan ?? 1));
             $sisaPertemuan = min($totalPertemuan, max(0, (int) $lockedPendaftaran->sisa_kuota_pertemuan));
 
             if ($sisaPertemuan === 0) {

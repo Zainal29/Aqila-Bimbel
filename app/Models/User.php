@@ -18,9 +18,8 @@ use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
-use Spatie\Permission\Traits\HasRoles;
 use Spatie\Permission\Models\Role;
-
+use Spatie\Permission\Traits\HasRoles;
 
 /**
  * @property int $id
@@ -43,33 +42,34 @@ use Spatie\Permission\Models\Role;
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     protected static function booted(): void
-{
-    static::saved(function (User $user): void {
-        if (! empty($user->role)) {
-            Role::firstOrCreate([
-                'name' => $user->role,
-                'guard_name' => 'web',
-            ]);
+    {
+        static::saved(function (User $user): void {
+            if (! empty($user->role)) {
+                Role::firstOrCreate([
+                    'name' => $user->role,
+                    'guard_name' => 'web',
+                ]);
 
-            if (! $user->hasRole($user->role)) {
-                $user->syncRoles([$user->role]);
+                if (! $user->hasRole($user->role)) {
+                    $user->syncRoles([$user->role]);
+                }
             }
+        });
+    }
+
+    public function dashboardUrl(): string
+    {
+        if ($this->hasRole('admin') || $this->role === UserRole::Admin) {
+            return route('admin.dashboard', absolute: false);
         }
-    });
-}
 
-public function dashboardUrl(): string
-{
-    if ($this->hasRole('admin') || $this->role === 'admin') {
-        return route('admin.dashboard', absolute: false);
+        if ($this->hasRole('mentor') || $this->role === UserRole::Mentor) {
+            return route('mentor.dashboard', absolute: false);
+        }
+
+        return route('siswa.dashboard', absolute: false);
     }
 
-    if ($this->hasRole('mentor') || $this->role === 'mentor') {
-        return route('mentor.dashboard', absolute: false);
-    }
-
-    return route('siswa.dashboard', absolute: false);
-}
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 

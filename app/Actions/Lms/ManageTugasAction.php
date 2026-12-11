@@ -9,7 +9,6 @@ use App\Models\Mentor;
 use App\Models\PengumpulanTugas;
 use App\Models\Tugas;
 use App\Models\User;
-use BackedEnum;
 use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -150,9 +149,7 @@ class ManageTugasAction
 
     private function ensureActiveMentor(Mentor $mentor): void
     {
-        $status = $mentor->verification_status instanceof BackedEnum
-            ? $mentor->verification_status->value
-            : (string) $mentor->verification_status;
+        $status = $mentor->verification_status->value;
 
         if ($status !== 'active') {
             throw new AuthorizationException('Hanya mentor terverifikasi (active) yang dapat mengelola tugas.');
