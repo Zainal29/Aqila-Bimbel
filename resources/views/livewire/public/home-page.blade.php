@@ -327,7 +327,7 @@
             <div class="aq-band" id="band"></div>
         </div>
         <div class="aq-fig" id="fig">
-            <img src="{{ asset('storage/gemini_generated_image_nzhi7snzhi7snzhi_ba8000.svg') }}" alt="Ilustrasi siswa dan mentor Bimbel Aqila Semarang" />
+            <img src="{{ asset('storage/Mr. Anto.svg') }}" alt="Ilustrasi siswa dan mentor Bimbel Aqila Semarang" />
         </div>
         <div class="aq-grade" aria-hidden="true"></div>
 

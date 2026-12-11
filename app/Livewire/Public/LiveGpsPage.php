@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Livewire\Public;
 
 use App\Enums\ModeLayanan;
@@ -59,6 +61,20 @@ class LiveGpsPage extends Component
         $this->selectedZone = $zone;
         $this->latitude = $zones[$zone]['lat'];
         $this->longitude = $zones[$zone]['lng'];
+
+        $this->simulate($geoMatchingService);
+        $this->dispatch('live-gps-pin-moved', lat: (float) $this->latitude, lng: (float) $this->longitude);
+    }
+
+    public function setCustomLocation(float $lat, float $lng, GeoMatchingService $geoMatchingService): void
+    {
+        if ($lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) {
+            return;
+        }
+
+        $this->selectedZone = 'custom';
+        $this->latitude = number_format($lat, 8, '.', '');
+        $this->longitude = number_format($lng, 8, '.', '');
 
         $this->simulate($geoMatchingService);
     }

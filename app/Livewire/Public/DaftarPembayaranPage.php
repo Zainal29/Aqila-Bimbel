@@ -16,7 +16,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.public')]
-#[Title('Pendaftaran & Pembayaran — Bimbel Aqila Semarang')]
+#[Title('Pendaftaran Program — Bimbel Aqila Semarang')]
 class DaftarPembayaranPage extends Component
 {
     public int $paket_belajar_id = 0;
@@ -37,18 +37,17 @@ class DaftarPembayaranPage extends Component
 
     public string $longitude = '110.42030000';
 
-    public string $waktu_mulai = '';
-
-    public ?int $selected_mentor_id = null;
+    public string $payment_mode = 'manual';
 
     public string $turnstile_token = '';
-
-    /** @var array<int, array{id: int, nama: string, distance_km: float, rating: string, transport_total: float}> */
-    public array $candidateMentors = [];
 
     public float $estimatedDistanceKm = 0.0;
 
     public float $estimatedTransportTotal = 0.0;
+
+    public float $totalTagihanPreview = 0.0;
+
+    public int $availableMentorsCount = 0;
 
     public ?int $pendaftaranId = null;
 
@@ -59,6 +58,8 @@ class DaftarPembayaranPage extends Component
     public ?string $expiresAtLabel = null;
 
     public bool $isWaitingList = false;
+
+    public bool $isManualPayment = true;
 
     public ?string $errorMessage = null;
 
@@ -75,36 +76,38 @@ class DaftarPembayaranPage extends Component
             $this->paket_belajar_id = $paket->id;
         }
 
-        $this->waktu_mulai = now()->addHours(24)->format('Y-m-d\TH:00');
-        $this->refreshCandidates($geoMatchingService);
+        $this->refreshEstimate($geoMatchingService);
     }
 
     public function updatedPaketBelajarId(GeoMatchingService $geoMatchingService): void
     {
-        $this->selected_mentor_id = null;
-        $this->refreshCandidates($geoMatchingService);
+        $this->refreshEstimate($geoMatchingService);
     }
 
     public function updatedMateriDipilih(GeoMatchingService $geoMatchingService): void
     {
-        $this->selected_mentor_id = null;
-        $this->refreshCandidates($geoMatchingService);
+        $this->refreshEstimate($geoMatchingService);
     }
 
-    public function updatedSelectedMentorId(): void
+    public function setCoordinates(float $lat, float $lng, GeoMatchingService $geoMatchingService): void
     {
-        $active = collect($this->candidateMentors)->firstWhere('id', $this->selected_mentor_id);
-        if ($active !== null) {
-            $this->estimatedDistanceKm = $active['distance_km'];
-            $this->estimatedTransportTotal = $active['transport_total'];
+        if ($lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) {
+            return;
         }
+
+        $this->latitude = number_format($lat, 8, '.', '');
+        $this->longitude = number_format($lng, 8, '.', '');
+        $this->refreshEstimate($geoMatchingService);
     }
 
-    public function refreshCandidates(GeoMatchingService $geoMatchingService): void
+    public function refreshEstimate(GeoMatchingService $geoMatchingService): void
     {
         $paket = PaketBelajar::query()->find($this->paket_belajar_id);
         if ($paket === null) {
-            $this->candidateMentors = [];
+            $this->availableMentorsCount = 0;
+            $this->estimatedDistanceKm = 0.0;
+            $this->estimatedTransportTotal = 0.0;
+            $this->totalTagihanPreview = 0.0;
 
             return;
         }
@@ -117,31 +120,19 @@ class DaftarPembayaranPage extends Component
             $paket->mode_layanan,
         );
 
-        $this->candidateMentors = $matches->map(function (array $item) use ($geoMatchingService, $paket): array {
-            $mentor = $item['mentor'];
-            $distance = $item['distance_km'];
-            $transport = $geoMatchingService->calculateTransportFee($distance, $paket);
+        $this->availableMentorsCount = $matches->count();
+        $nearest = $matches->first();
 
-            return [
-                'id' => $mentor->id,
-                'nama' => $mentor->user->name ?? 'Mentor Aqila',
-                'distance_km' => $distance,
-                'rating' => (string) $mentor->rating_avg,
-                'transport_total' => $transport['total'],
-            ];
-        })->all();
-
-        if ($this->candidateMentors !== []) {
-            $active = collect($this->candidateMentors)->firstWhere('id', $this->selected_mentor_id)
-                ?? $this->candidateMentors[0];
-            $this->selected_mentor_id = $active['id'];
-            $this->estimatedDistanceKm = $active['distance_km'];
-            $this->estimatedTransportTotal = $active['transport_total'];
+        if ($nearest !== null) {
+            $this->estimatedDistanceKm = (float) $nearest['distance_km'];
+            $transport = $geoMatchingService->calculateTransportFee($this->estimatedDistanceKm, $paket);
+            $this->estimatedTransportTotal = (float) $transport['total'];
         } else {
-            $this->selected_mentor_id = null;
             $this->estimatedDistanceKm = 0.0;
             $this->estimatedTransportTotal = 0.0;
         }
+
+        $this->totalTagihanPreview = (float) $paket->harga_paket + $this->estimatedTransportTotal;
     }
 
     public function submit(LockSlotAndCreateInvoiceAction $action): void
@@ -159,8 +150,7 @@ class DaftarPembayaranPage extends Component
             'alamat_siswa' => ['required', 'string', 'max:1000'],
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
-            'waktu_mulai' => ['required', 'date'],
-            'selected_mentor_id' => ['nullable', 'integer', 'exists:mentors,id'],
+            'payment_mode' => ['required', 'in:manual,xendit'],
             'turnstile_token' => [new ValidTurnstileToken],
         ]);
 
@@ -176,9 +166,11 @@ class DaftarPembayaranPage extends Component
 
         $this->pendaftaranId = $result['pendaftaran']->id;
         $this->kodePendaftaran = $result['pendaftaran']->kode_pendaftaran;
+        $this->totalTagihanPreview = (float) $result['pendaftaran']->total_tagihan;
         $this->isWaitingList = $result['waiting_list'];
+        $this->isManualPayment = $result['is_manual_payment'];
         $this->invoiceUrl = $result['pembayaran']?->invoice_url;
-        $this->expiresAtLabel = $result['slot_lock']?->expires_at?->format('d M Y, H:i').' WIB';
+        $this->expiresAtLabel = $result['pembayaran']?->expired_at?->format('d M Y, H:i').' WIB';
     }
 
     public function regenerateInvoice(LockSlotAndCreateInvoiceAction $action): void
@@ -205,9 +197,10 @@ class DaftarPembayaranPage extends Component
             return;
         }
 
+        $this->isManualPayment = false;
         $this->invoiceUrl = $pembayaran->invoice_url;
         $this->expiresAtLabel = $pembayaran->expired_at?->format('d M Y, H:i').' WIB';
-        $this->infoMessage = 'Invoice baru berhasil diterbitkan dan slot diperpanjang 60 menit.';
+        $this->infoMessage = 'Invoice Xendit baru berhasil diterbitkan.';
     }
 
     public function render(): View
@@ -224,6 +217,7 @@ class DaftarPembayaranPage extends Component
             'pakets' => $pakets,
             'selectedPaket' => $selectedPaket,
             'materiOptions' => ['Calistung', 'Matematika', 'IPA', 'IPS', 'Bahasa Indonesia', 'Bahasa Inggris'],
+            'adminWaNumber' => (string) config('bimbel.admin_wa', '6281200000000'),
         ]);
     }
 }

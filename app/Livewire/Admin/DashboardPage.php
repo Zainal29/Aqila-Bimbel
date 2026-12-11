@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Admin;
 
+use App\Actions\Admin\ConfirmManualPaymentAndScheduleAction;
 use App\Actions\Admin\ManualReassignMentorAction;
 use App\Actions\Dispute\ResolveDisputeAction;
 use App\Actions\Finance\ProcessBatchPayrollAction;
@@ -22,6 +23,7 @@ use App\Models\Pendaftaran;
 use App\Models\RescheduleLog;
 use App\Models\SessionDispute;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
@@ -49,9 +51,64 @@ class DashboardPage extends Component
     /** @var array<int, string> */
     public array $refundReasons = [];
 
+    /** @var array<int, int|string> */
+    public array $initialMentorIds = [];
+
+    /** @var array<int, string> */
+    public array $initialScheduleTimes = [];
+
     public ?string $feedbackMessage = null;
 
     public ?string $errorMessage = null;
+
+    public function confirmManualPayment(int $pendaftaranId, ConfirmManualPaymentAndScheduleAction $action): void
+    {
+        try {
+            $admin = Auth::user();
+            if (! $admin instanceof User) {
+                throw new RuntimeException('Sesi login Admin tidak valid.');
+            }
+
+            $pendaftaran = Pendaftaran::query()->findOrFail($pendaftaranId);
+            $updated = $action->confirmPayment($pendaftaran, $admin);
+
+            $this->feedbackMessage = "Pembayaran {$updated->kode_pendaftaran} ({$updated->nama_siswa}) berhasil dikonfirmasi LUNAS & akun siswa aktif.";
+            $this->errorMessage = null;
+        } catch (Throwable $e) {
+            $this->errorMessage = $e->getMessage();
+            $this->feedbackMessage = null;
+        }
+    }
+
+    public function assignFirstSchedule(int $pendaftaranId, ConfirmManualPaymentAndScheduleAction $action): void
+    {
+        try {
+            $admin = Auth::user();
+            if (! $admin instanceof User) {
+                throw new RuntimeException('Sesi login Admin tidak valid.');
+            }
+
+            $mentorId = (int) ($this->initialMentorIds[$pendaftaranId] ?? 0);
+            $rawTime = trim((string) ($this->initialScheduleTimes[$pendaftaranId] ?? ''));
+
+            if ($mentorId <= 0 || $rawTime === '') {
+                throw new RuntimeException('Pilih mentor dan waktu sesi pertama terlebih dahulu.');
+            }
+
+            $pendaftaran = Pendaftaran::query()->findOrFail($pendaftaranId);
+            $mentor = Mentor::query()->with('user')->findOrFail($mentorId);
+            $waktuMulai = CarbonImmutable::parse($rawTime);
+
+            $jadwal = $action->assignMentorAndSchedule($pendaftaran, $mentor, $waktuMulai, $admin, true);
+            unset($this->initialMentorIds[$pendaftaranId], $this->initialScheduleTimes[$pendaftaranId]);
+
+            $this->feedbackMessage = "Jadwal #{$jadwal->id} ({$pendaftaran->nama_siswa}) berhasil ditetapkan ke Mentor {$mentor->user->name} pada {$waktuMulai->format('d M Y, H:i')} WIB.";
+            $this->errorMessage = null;
+        } catch (Throwable $e) {
+            $this->errorMessage = $e->getMessage();
+            $this->feedbackMessage = null;
+        }
+    }
 
     public function manualReassign(int $jadwalId, ManualReassignMentorAction $action): void
     {
@@ -177,7 +234,7 @@ class DashboardPage extends Component
             ->latest()
             ->get();
 
-        $activeMentors = Mentor::with('user')
+        $activeMentors = Mentor::with(['user', 'lokasi'])
             ->where('verification_status', VerificationStatus::Active)
             ->get();
 
@@ -187,6 +244,39 @@ class DashboardPage extends Component
             ->get()
             ->groupBy('mentor_id');
 
+        $pendingRegistrations = Pendaftaran::with(['paketBelajar', 'selectedMentor.user', 'pembayarans'])
+            ->whereIn('status', [
+                PendaftaranStatus::MenungguBayar,
+                PendaftaranStatus::LunasMenungguMentor,
+                PendaftaranStatus::WaitingList,
+            ])
+            ->whereDoesntHave('jadwalSiswas')
+            ->latest()
+            ->get();
+
+        $mapMentors = $activeMentors
+            ->filter(fn (Mentor $m): bool => $m->lokasi !== null)
+            ->map(fn (Mentor $m): array => [
+                'name' => $m->user?->name ?? "Mentor #{$m->id}",
+                'lat' => (float) $m->lokasi->latitude,
+                'lng' => (float) $m->lokasi->longitude,
+                'radius_m' => (int) round((float) $m->lokasi->radius_km * 1000),
+                'online' => (bool) $m->is_online,
+            ])
+            ->values()
+            ->all();
+
+        $mapStudents = $pendingRegistrations
+            ->filter(fn (Pendaftaran $p): bool => $p->latitude !== null && $p->longitude !== null)
+            ->map(fn (Pendaftaran $p): array => [
+                'name' => "{$p->nama_siswa} ({$p->kode_pendaftaran})",
+                'lat' => (float) $p->latitude,
+                'lng' => (float) $p->longitude,
+                'status' => $p->status->label(),
+            ])
+            ->values()
+            ->all();
+
         return view('livewire.admin.dashboard-page', [
             'pendingMentorsCount' => Mentor::where('verification_status', VerificationStatus::Pending)->count(),
             'activeStudentsCount' => Pendaftaran::where('status', PendaftaranStatus::Aktif)->count(),
@@ -195,6 +285,9 @@ class DashboardPage extends Component
             'pendingReschedules' => $pendingReschedules,
             'activeMentors' => $activeMentors,
             'readyPayoutGroups' => $readyPayoutGroups,
+            'pendingRegistrations' => $pendingRegistrations,
+            'mapMentors' => $mapMentors,
+            'mapStudents' => $mapStudents,
         ]);
     }
 }

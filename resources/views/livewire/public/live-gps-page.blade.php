@@ -6,7 +6,7 @@
                 Simulasi Jarak Mentor &amp; <em class="italic">Transparansi</em> Biaya Transport
             </h1>
             <p class="text-sm leading-relaxed text-[#5A5147] sm:text-base">
-                Pilih wilayah kecamatan Anda di Semarang untuk melihat ketersediaan mentor terdekat serta perkiraan ongkos perjalanan HomeVisit sebelum mendaftar.
+                Pilih wilayah kecamatan, gunakan GPS perangkat Anda, atau klik langsung titik rumah di peta Semarang untuk melihat ketersediaan mentor terdekat serta perkiraan ongkos perjalanan HomeVisit.
             </p>
         </div>
 
@@ -14,8 +14,14 @@
             {{-- Kolom Kiri: Panel Kontrol Pemilihan Lokasi & Simulasi Perjalanan --}}
             <div class="space-y-6 rounded-2xl border border-[rgba(29,26,23,0.16)] bg-[#F5EFE6] p-6 sm:p-7 lg:col-span-6">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h2 class="font-display text-2xl text-[#1D1A17]">1. Pilih Wilayah Semarang</h2>
-                    <span class="text-xs font-medium tabular-nums text-[#5A5147]">Titik: {{ $latitude }}, {{ $longitude }}</span>
+                    <h2 class="font-display text-2xl text-[#1D1A17]">1. Pilih Wilayah / GPS Anda</h2>
+                    <button
+                        type="button"
+                        id="btn-livegps-current"
+                        class="inline-flex items-center gap-1.5 rounded-full border border-[#1D1A17] bg-[#1D1A17] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
+                    >
+                        <span>&#128205; Gunakan Lokasi GPS Saya</span>
+                    </button>
                 </div>
 
                 <div class="grid gap-3 sm:grid-cols-2">
@@ -99,35 +105,32 @@
                             </div>
                         @empty
                             <div class="rounded-xl border border-dashed border-[rgba(29,26,23,0.24)] bg-[#E9DFD0]/50 p-4 text-xs leading-relaxed text-[#5A5147]">
-                                Belum ada mentor yang sedang online di titik koordinat ini. Anda tetap bisa mendaftar melalui antrean <strong class="text-[#1D1A17]">Daftar Tunggu</strong> agar Admin kami menjadwalkan mentor terdekat.
+                                Belum ada mentor yang sedang online di titik koordinat ini. Anda tetap bisa mendaftar agar Admin kami menjadwalkan mentor terdekat untuk Anda.
                             </div>
                         @endforelse
                     </div>
                 </div>
             </div>
 
-            {{-- Kolom Kanan: Peta Rute Interaktif & Rincian Transparansi Biaya + Keamanan --}}
+            {{-- Kolom Kanan: Peta Interaktif Leaflet & Rincian Ongkos --}}
             <div class="flex flex-col justify-between gap-6 rounded-2xl border border-[rgba(29,26,23,0.16)] bg-[#F5EFE6] p-6 sm:p-7 lg:col-span-6">
                 <div class="space-y-5">
-                    <h2 class="font-display text-2xl text-[#1D1A17]">2. Peta Rute &amp; Rincian Ongkos Transport</h2>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="font-display text-2xl text-[#1D1A17]">2. Peta Lokasi &amp; Rincian Ongkos</h2>
+                        <span class="rounded-md bg-[#E9DFD0] px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#1D1A17]">
+                            Pin: {{ number_format((float) $latitude, 5) }}, {{ number_format((float) $longitude, 5) }}
+                        </span>
+                    </div>
 
-                    <div class="relative h-60 overflow-hidden rounded-xl border border-[rgba(29,26,23,0.16)] bg-[#E9DFD0]">
-                        <svg viewBox="0 0 520 220" class="h-full w-full" fill="none" aria-label="Peta Rute Simulasi Semarang">
-                            <defs>
-                                <pattern id="live-gps-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                                    <circle cx="2" cy="2" r="1" fill="rgba(29,26,23,0.16)" />
-                                </pattern>
-                            </defs>
-                            <rect width="520" height="220" fill="url(#live-gps-grid)" />
-                            <circle cx="280" cy="110" r="85" stroke="#1D1A17" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.3" />
-                            <circle cx="280" cy="110" r="46" stroke="#1D1A17" stroke-width="1.2" opacity="0.22" />
-                            <path d="M 140 150 Q 210 125 280 110" stroke="#1D1A17" stroke-width="2.5"
-                                :stroke-dasharray="simStep === 1 ? '60 300' : simStep === 2 ? '120 300' : '300 300'" />
-                            <circle cx="140" cy="150" r="6.5" fill="#1D1A17" />
-                            <circle cx="280" cy="110" r="7.5" fill="#1D1A17" />
-                            <text x="295" y="108" font-size="11.5" fill="#1D1A17" font-weight="600">{{ $zones[$selectedZone]['label'] ?? 'Lokasi Siswa' }}</text>
-                            <text x="90" y="172" font-size="11" fill="#5A5147" font-weight="600">Mentor Terdekat ({{ number_format($estimatedDistanceKm, 2) }} km)</text>
-                        </svg>
+                    <div>
+                        <div wire:ignore class="overflow-hidden rounded-xl border border-[rgba(29,26,23,0.2)]">
+                            <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+                            <div id="livegps-interactive-map" class="h-64 w-full z-0"></div>
+                            <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+                        </div>
+                        <p id="livegps-status-text" class="mt-2 text-xs text-[#5A5147]">
+                            Klik titik mana saja di peta atau geser pin untuk menghitung estimasi jarak &amp; biaya transport.
+                        </p>
                     </div>
 
                     <div class="grid gap-3 sm:grid-cols-3 tabular-nums">
@@ -159,4 +162,84 @@
             </div>
         </div>
     </div>
+
+    <script>
+        (function () {
+            function initLiveGpsMap() {
+                const mapEl = document.getElementById('livegps-interactive-map');
+                if (!mapEl || mapEl.dataset.initialized || typeof L === 'undefined') return;
+                mapEl.dataset.initialized = '1';
+
+                const initialLat = parseFloat(@json($latitude)) || -7.0518;
+                const initialLng = parseFloat(@json($longitude)) || 110.4391;
+
+                const map = L.map('livegps-interactive-map').setView([initialLat, initialLng], 13);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(map);
+
+                const marker = L.marker([initialLat, initialLng], { draggable: true }).addTo(map);
+                marker.bindPopup('<strong>Titik Lokasi Pencarian</strong><br>Geser pin atau klik peta untuk cek ongkos.').openPopup();
+
+                function syncCustomCoords(lat, lng) {
+                    const statusEl = document.getElementById('livegps-status-text');
+                    if (statusEl) statusEl.textContent = 'Menghitung jarak mentor & biaya transport...';
+
+                    @this.call('setCustomLocation', lat, lng).then(() => {
+                        if (statusEl) statusEl.textContent = 'Estimasi ongkos transport berhasil diperbarui sesuai titik pin.';
+                    });
+                }
+
+                marker.on('dragend', function (e) {
+                    const pos = e.target.getLatLng();
+                    syncCustomCoords(pos.lat, pos.lng);
+                });
+
+                map.on('click', function (e) {
+                    marker.setLatLng(e.latlng);
+                    syncCustomCoords(e.latlng.lat, e.latlng.lng);
+                });
+
+                window.addEventListener('live-gps-pin-moved', function (event) {
+                    if (!event.detail) return;
+                    const lat = parseFloat(event.detail.lat);
+                    const lng = parseFloat(event.detail.lng);
+                    if (!isNaN(lat) && !isNaN(lng)) {
+                        map.setView([lat, lng], 14);
+                        marker.setLatLng([lat, lng]);
+                    }
+                });
+
+                const gpsBtn = document.getElementById('btn-livegps-current');
+                if (gpsBtn) {
+                    gpsBtn.addEventListener('click', function () {
+                        const statusEl = document.getElementById('livegps-status-text');
+                        if (!navigator.geolocation) {
+                            if (statusEl) statusEl.textContent = 'Browser tidak mendukung GPS otomatis. Silakan klik peta.';
+                            return;
+                        }
+                        if (statusEl) statusEl.textContent = 'Mendeteksi lokasi GPS perangkat Anda...';
+
+                        navigator.geolocation.getCurrentPosition(
+                            function (position) {
+                                const lat = position.coords.latitude;
+                                const lng = position.coords.longitude;
+                                map.setView([lat, lng], 15);
+                                marker.setLatLng([lat, lng]);
+                                syncCustomCoords(lat, lng);
+                            },
+                            function () {
+                                if (statusEl) statusEl.textContent = 'Izin lokasi ditolak. Silakan klik langsung titik rumah Anda di peta.';
+                            },
+                            { enableHighAccuracy: true, timeout: 10000 }
+                        );
+                    });
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', initLiveGpsMap);
+            document.addEventListener('livewire:navigated', initLiveGpsMap);
+            setTimeout(initLiveGpsMap, 150);
+        })();
+    </script>
 </div>

@@ -9,7 +9,7 @@
             <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
                 <a href="{{ route('home') }}" wire:navigate class="flex items-center gap-3">
                     <img
-                        src="{{ asset('storage/aqila.jpeg') }}"
+                        src="{{ asset('storage/bimbel.png') }}"
                         alt="Logo Bimbel Aqila"
                         class="size-10 rounded-xl border border-[#E5DFD3] object-cover shadow-xs"
                     />
@@ -116,7 +116,7 @@
                     <div class="space-y-4 lg:col-span-4">
                         <a href="{{ route('home') }}" wire:navigate class="inline-flex items-center gap-3">
                             <img
-                                src="{{ asset('storage/logo_minimalis_prisma_a_bintang_akal_3e1769.jpg.jpeg') }}"
+                                src="{{ asset('storage/bimbel.png') }}"
                                 alt="Logo Bimbel Aqila"
                                 class="size-10 rounded-xl border border-[#E5DFD3] object-cover"
                             />

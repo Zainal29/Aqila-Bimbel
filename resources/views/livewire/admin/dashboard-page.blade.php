@@ -38,6 +38,135 @@
             <p class="text-xs uppercase tracking-wider text-zinc-400">Komplain / Reschedule</p>
             <p class="mt-2 text-2xl font-semibold text-rose-400">{{ $openDisputes->count() + $pendingReschedules->count() }}</p>
         </div>
+        {{-- Panel Peta Sebaran Mentor & Siswa (Leaflet OpenStreetMap) --}}
+ <div class="rounded-2xl border border-zinc-800 bg-[#121215] p-5" wire:ignore>
+     <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+         <div>
+             <h2 class="text-base font-semibold text-[#f2efe9]">Peta Sebaran Mentor &amp; Lokasi Siswa (Semarang)</h2>
+             <p class="text-xs text-zinc-400">Lingkaran hijau = radius layanan mentor aktif &bull; Pin oranye = lokasi siswa menunggu jadwal.</p>
+         </div>
+     </div>
+     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+     <div id="admin-dispatch-map" class="h-72 w-full rounded-xl border border-zinc-800 z-0"></div>
+     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+     <script>
+         document.addEventListener('DOMContentLoaded', function () {
+             const mapEl = document.getElementById('admin-dispatch-map');
+             if (!mapEl || mapEl.dataset.initialized) return;
+             mapEl.dataset.initialized = '1';
+
+             const map = L.map('admin-dispatch-map').setView([-6.9932, 110.4203], 12);
+             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                 attribution: '&copy; OpenStreetMap'
+             }).addTo(map);
+
+             const mentors = @json($mapMentors);
+             const students = @json($mapStudents);
+
+             mentors.forEach(m => {
+                 L.circle([m.lat, m.lng], {
+                     color: m.online ? '#10b981' : '#71717a',
+                     fillColor: m.online ? '#10b981' : '#71717a',
+                     fillOpacity: 0.12,
+                     radius: m.radius_m || 5000
+                 }).addTo(map).bindPopup(`<strong>Mentor: ${m.name}</strong><br>Status: ${m.online ? 'Online' : 'Offline'}`);
+             });
+
+             students.forEach(s => {
+                 L.marker([s.lat, s.lng]).addTo(map)
+                     .bindPopup(`<strong>Siswa: ${s.name}</strong><br>${s.status}`);
+             });
+         });
+     </script>
+ </div>
+
+ {{-- Panel Pendaftaran Baru: Konfirmasi Pembayaran Manual & Tetapkan Jadwal --}}
+ <div class="rounded-2xl border border-zinc-800 bg-[#121215] p-5">
+     <h2 class="text-base font-semibold text-[#f2efe9]">Pendaftaran Baru: Konfirmasi Pembayaran &amp; Tetapkan Mentor/Jadwal</h2>
+     <div class="mt-4 space-y-4">
+         @forelse ($pendingRegistrations as $reg)
+             @php
+                 $isPaid = $reg->status->value === 'lunas_menunggu_mentor';
+                 $cleanWa = preg_replace('/[^0-9]/', '', (string) $reg->no_wa_ortu);
+                 if (str_starts_with($cleanWa, '0')) {
+                     $cleanWa = '62' . substr($cleanWa, 1);
+                 }
+             @endphp
+             <div class="space-y-3 rounded-xl border {{ $isPaid ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-sky-500/30 bg-sky-500/5' }} p-4">
+                 <div class="flex flex-wrap items-center justify-between gap-2">
+                     <div class="flex items-center gap-2">
+                         <span class="font-mono text-xs font-semibold text-white">{{ $reg->kode_pendaftaran }}</span>
+                         <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $isPaid ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300' }}">
+                             {{ $reg->status->label() }}
+                         </span>
+                     </div>
+                     <span class="text-xs font-semibold text-emerald-400">
+                         Tagihan: Rp {{ number_format((float) $reg->total_tagihan, 0, ',', '.') }}
+                     </span>
+                 </div>
+
+                 <p class="text-xs text-zinc-300">
+                     Siswa: <strong class="text-white">{{ $reg->nama_siswa }}</strong> (Ortu: {{ $reg->nama_ortu }} &bull; {{ $reg->no_wa_ortu }})
+                     &bull; Paket: <strong class="text-sky-300">{{ $reg->paketBelajar?->nama_paket }} ({{ $reg->materi_dipilih }})</strong>
+                     &bull; Alamat: {{ $reg->alamat_siswa }}
+                 </p>
+
+                 <div class="flex flex-wrap items-center gap-2 pt-1">
+                     @if (! $isPaid)
+                         <button
+                             wire:click="confirmManualPayment({{ $reg->id }})"
+                             wire:loading.attr="disabled"
+                             type="button"
+                             class="rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50"
+                         >
+                             &#10003; Konfirmasi Lunas (Manual)
+                         </button>
+                     @else
+                         <select
+                             wire:model="initialMentorIds.{{ $reg->id }}"
+                             class="min-w-[190px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-zinc-200"
+                         >
+                             <option value="">-- Pilih Mentor --</option>
+                             @foreach ($activeMentors as $m)
+                                 <option value="{{ $m->id }}" @selected($reg->selected_mentor_id === $m->id)>
+                                     {{ $m->user?->name ?? "Mentor #{$m->id}" }}
+                                 </option>
+                             @endforeach
+                         </select>
+
+                         <input
+                             wire:model="initialScheduleTimes.{{ $reg->id }}"
+                             type="datetime-local"
+                             class="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-zinc-200"
+                         >
+
+                         <button
+                             wire:click="assignFirstSchedule({{ $reg->id }})"
+                             wire:loading.attr="disabled"
+                             type="button"
+                             class="rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-sky-400 disabled:opacity-50"
+                         >
+                             Tetapkan Mentor &amp; Jadwal
+                         </button>
+                     @endif
+
+                     @if ($cleanWa !== '')
+                         <a
+                             href="https://wa.me/{{ $cleanWa }}"
+                             target="_blank"
+                             rel="noopener noreferrer"
+                             class="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 hover:border-emerald-500/50"
+                         >
+                             Hubungi Ortu via WA &rarr;
+                         </a>
+                     @endif
+                 </div>
+             </div>
+         @empty
+             <p class="text-sm text-zinc-500">Belum ada pendaftaran baru yang menunggu konfirmasi bayar atau penetapan jadwal.</p>
+         @endforelse
+     </div>
+ </div>
     </div>
 
     {{-- Panel Eskalasi Auto-Dispatch: Manual Re-assign & Refund Prorata --}}

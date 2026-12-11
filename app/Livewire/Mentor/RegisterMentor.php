@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Livewire\Mentor;
 
 use App\Actions\Mentor\RegisterMentorAction;
@@ -50,6 +52,16 @@ class RegisterMentor extends Component
     public mixed $ijazah_file = null;
 
     public string $turnstile_token = '';
+
+    public function setCoordinates(float $lat, float $lng): void
+    {
+        if ($lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) {
+            return;
+        }
+
+        $this->latitude = number_format($lat, 8, '.', '');
+        $this->longitude = number_format($lng, 8, '.', '');
+    }
 
     public function submit(RegisterMentorAction $action): void
     {

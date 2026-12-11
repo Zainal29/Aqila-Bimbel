@@ -13,6 +13,8 @@ use App\Livewire\Public\ProgramPage;
 use App\Livewire\Public\TestimoniPage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Livewire\Admin\LaporanKeuanganPage;
+use App\Livewire\Admin\PaketBelajarPage;
 
 Route::get('/', HomePage::class)->name('home');
 Route::get('/program', ProgramPage::class)->name('program');
@@ -36,6 +38,8 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/dashboard', DashboardPage::class)->name('dashboard');
         Route::get('/verifikasi-mitra', MentorVerification::class)->name('verifikasi-mitra');
+        Route::get('/paket-belajar', PaketBelajarPage::class)->name('paket-belajar');
+        Route::get('/laporan-keuangan', LaporanKeuanganPage::class)->name('laporan-keuangan');
     });
 
     Route::middleware(['role:mentor'])->prefix('mentor')->name('mentor.')->group(function (): void {

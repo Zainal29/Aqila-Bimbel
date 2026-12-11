@@ -7,7 +7,7 @@
             Bergabung sebagai Mitra Pengajar Bimbel Aqila
         </h1>
         <p class="max-w-2xl text-sm leading-relaxed text-[var(--dim)]">
-            Lengkapi profil keahlian, titik lokasi layanan, serta unggah CV dan Ijazah Anda. Tim Admin kami akan memverifikasi dokumen sebelum akun Anda aktif menerima order mengajar.
+            Lengkapi profil keahlian, tandai titik lokasi domisili Anda di peta, serta unggah CV dan Ijazah. Tim Admin kami akan memverifikasi dokumen sebelum akun Anda aktif menerima order mengajar.
         </p>
     </div>
 
@@ -98,36 +98,55 @@
             </div>
         </div>
 
-        {{-- Bagian 3: Lokasi & Radius --}}
+        {{-- Bagian 3: Lokasi & Radius Layanan (Interactive Map Picker) --}}
         <div class="space-y-4">
             <h2 class="border-b border-[var(--line)] pb-2 text-base font-semibold text-[var(--ink)]">
-                3. Lokasi &amp; Radius Layanan
+                3. Lokasi Domisili &amp; Radius Layanan
             </h2>
 
-            <div>
-                <label for="alamat_lengkap" class="mb-1.5 block text-xs font-medium text-[var(--dim)]">Alamat Lengkap</label>
-                <textarea id="alamat_lengkap" rows="2" wire:model="alamat_lengkap" class="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2.5 text-sm text-[var(--ink)] focus:border-[var(--blue)] focus:outline-none" placeholder="Jl. Tlogosari Raya No. 12, Semarang"></textarea>
-                @error('alamat_lengkap') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
-            </div>
-
             <div class="grid gap-4 sm:grid-cols-3">
-                <div>
-                    <label for="latitude" class="mb-1.5 block text-xs font-medium text-[var(--dim)]">Latitude</label>
-                    <input id="latitude" type="text" wire:model="latitude" class="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2.5 text-sm text-[var(--ink)] tabular-nums focus:border-[var(--blue)] focus:outline-none" />
-                    @error('latitude') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
-                </div>
-
-                <div>
-                    <label for="longitude" class="mb-1.5 block text-xs font-medium text-[var(--dim)]">Longitude</label>
-                    <input id="longitude" type="text" wire:model="longitude" class="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2.5 text-sm text-[var(--ink)] tabular-nums focus:border-[var(--blue)] focus:outline-none" />
-                    @error('longitude') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
+                <div class="sm:col-span-2">
+                    <label for="alamat_lengkap" class="mb-1.5 block text-xs font-medium text-[var(--dim)]">Alamat Lengkap Basecamp / Domisili</label>
+                    <input id="alamat_lengkap" type="text" wire:model="alamat_lengkap" class="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2.5 text-sm text-[var(--ink)] focus:border-[var(--blue)] focus:outline-none" placeholder="Jl. Tlogosari Raya No. 12, Semarang" />
+                    @error('alamat_lengkap') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
                     <label for="radius_km" class="mb-1.5 block text-xs font-medium text-[var(--dim)]">Radius Jangkauan (km)</label>
-                    <input id="radius_km" type="number" min="1" max="100" wire:model="radius_km" class="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2.5 text-sm text-[var(--ink)] tabular-nums focus:border-[var(--blue)] focus:outline-none" />
+                    <input id="radius_km" type="number" min="1" max="100" wire:model.live="radius_km" oninput="window.updateMentorRadiusCircle && window.updateMentorRadiusCircle(this.value)" class="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2.5 text-sm text-[var(--ink)] tabular-nums focus:border-[var(--blue)] focus:outline-none" />
                     @error('radius_km') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                 </div>
+            </div>
+
+            <div>
+                <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-medium text-[var(--dim)]">
+                        Klik peta atau geser pin untuk menentukan titik awal keberangkatan mengajar:
+                    </span>
+                    <button
+                        type="button"
+                        id="btn-mentor-gps"
+                        class="inline-flex items-center gap-1.5 rounded-full border border-[var(--blue)]/40 bg-[var(--blue-soft)] px-3 py-1 text-[11px] font-semibold text-[var(--blue)] transition hover:opacity-90"
+                    >
+                        <span>&#128205; Gunakan Lokasi GPS Saya</span>
+                    </button>
+                </div>
+
+                <div wire:ignore class="overflow-hidden rounded-xl border border-[var(--line)]">
+                    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+                    <div id="mentor-location-map" class="h-64 w-full z-0"></div>
+                    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+                </div>
+
+                <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--dim)]">
+                    <span id="mentor-gps-status">Lingkaran biru menunjukkan radius jangkauan ({{ $radius_km }} km) dari titik Anda.</span>
+                    <span class="rounded-md bg-[var(--surface-2)] px-2 py-0.5 font-mono tabular-nums text-[var(--ink)]">
+                        Pin: {{ number_format((float) $latitude, 5) }}, {{ number_format((float) $longitude, 5) }}
+                    </span>
+                </div>
+
+                @error('latitude') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
+                @error('longitude') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
             </div>
         </div>
 
@@ -182,4 +201,88 @@
             </button>
         </div>
     </form>
+
+    <script>
+        (function () {
+            function initMentorLocationMap() {
+                const mapEl = document.getElementById('mentor-location-map');
+                if (!mapEl || mapEl.dataset.initialized || typeof L === 'undefined') return;
+                mapEl.dataset.initialized = '1';
+
+                const initialLat = parseFloat(@json($latitude)) || -6.9932;
+                const initialLng = parseFloat(@json($longitude)) || 110.4203;
+                const initialRadiusKm = parseInt(@json($radius_km), 10) || 10;
+
+                const map = L.map('mentor-location-map').setView([initialLat, initialLng], 12);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(map);
+
+                const marker = L.marker([initialLat, initialLng], { draggable: true }).addTo(map);
+                const radiusCircle = L.circle([initialLat, initialLng], {
+                    color: '#38bdf8',
+                    fillColor: '#38bdf8',
+                    fillOpacity: 0.14,
+                    radius: initialRadiusKm * 1000
+                }).addTo(map);
+
+                window.updateMentorRadiusCircle = function (km) {
+                    const parsed = parseFloat(km);
+                    if (!isNaN(parsed) && parsed > 0) {
+                        radiusCircle.setRadius(parsed * 1000);
+                    }
+                };
+
+                function syncMentorCoords(lat, lng) {
+                    radiusCircle.setLatLng([lat, lng]);
+                    const statusEl = document.getElementById('mentor-gps-status');
+                    if (statusEl) statusEl.textContent = 'Menyimpan titik lokasi domisili...';
+
+                    @this.call('setCoordinates', lat, lng).then(() => {
+                        if (statusEl) statusEl.textContent = 'Titik lokasi & radius layanan berhasil diperbarui.';
+                    });
+                }
+
+                marker.on('dragend', function (e) {
+                    const pos = e.target.getLatLng();
+                    syncMentorCoords(pos.lat, pos.lng);
+                });
+
+                map.on('click', function (e) {
+                    marker.setLatLng(e.latlng);
+                    syncMentorCoords(e.latlng.lat, e.latlng.lng);
+                });
+
+                const gpsBtn = document.getElementById('btn-mentor-gps');
+                if (gpsBtn) {
+                    gpsBtn.addEventListener('click', function () {
+                        const statusEl = document.getElementById('mentor-gps-status');
+                        if (!navigator.geolocation) {
+                            if (statusEl) statusEl.textContent = 'Browser tidak mendukung GPS otomatis. Silakan klik peta.';
+                            return;
+                        }
+                        if (statusEl) statusEl.textContent = 'Mendeteksi lokasi GPS perangkat Anda...';
+
+                        navigator.geolocation.getCurrentPosition(
+                            function (position) {
+                                const lat = position.coords.latitude;
+                                const lng = position.coords.longitude;
+                                map.setView([lat, lng], 14);
+                                marker.setLatLng([lat, lng]);
+                                syncMentorCoords(lat, lng);
+                            },
+                            function () {
+                                if (statusEl) statusEl.textContent = 'Izin lokasi ditolak. Silakan klik langsung titik Anda di peta.';
+                            },
+                            { enableHighAccuracy: true, timeout: 10000 }
+                        );
+                    });
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', initMentorLocationMap);
+            document.addEventListener('livewire:navigated', initMentorLocationMap);
+            setTimeout(initMentorLocationMap, 150);
+        })();
+    </script>
 </div>

@@ -16,15 +16,17 @@
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
 
-                    @if (auth()->user()?->hasRole('admin'))
+                   @if (auth()->user()?->hasRole('admin'))
                         <flux:sidebar.item icon="shield-check" :href="route('admin.verifikasi-mitra')" :current="request()->routeIs('admin.verifikasi-mitra')" wire:navigate>
                             {{ __('Verifikasi Mitra') }}
                         </flux:sidebar.item>
-                    @endif
 
-                    @if (auth()->user()?->hasRole('mentor'))
-                        <flux:sidebar.item icon="document-check" :href="route('mentor.verifikasi')" :current="request()->routeIs('mentor.verifikasi')" wire:navigate>
-                            {{ __('Status Verifikasi') }}
+                        <flux:sidebar.item icon="book-open" :href="route('admin.paket-belajar')" :current="request()->routeIs('admin.paket-belajar')" wire:navigate>
+                            {{ __('Paket Belajar') }}
+                        </flux:sidebar.item>
+
+                        <flux:sidebar.item icon="banknotes" :href="route('admin.laporan-keuangan')" :current="request()->routeIs('admin.laporan-keuangan')" wire:navigate>
+                            {{ __('Laporan Keuangan') }}
                         </flux:sidebar.item>
                     @endif
                 </flux:sidebar.group>
