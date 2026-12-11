@@ -1,4 +1,4 @@
-﻿* text=auto eol=lf
+* text=auto eol=lf
 
 # Pastikan semua template Blade terdeteksi sebagai Blade, bukan HTML
 *.blade.php linguist-language=Blade
