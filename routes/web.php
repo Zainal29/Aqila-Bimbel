@@ -7,7 +7,6 @@ use App\Http\Controllers\MentorSessionController;
 use App\Http\Controllers\PrivateDocumentController;
 use App\Http\Controllers\PublicEnrollmentController;
 use App\Http\Controllers\StudentPortalController;
-use App\Livewire\Admin\DashboardPage;
 use App\Livewire\Admin\LaporanKeuanganPage;
 use App\Livewire\Admin\MentorVerification;
 use App\Livewire\Admin\PaketBelajarPage;
