@@ -64,10 +64,10 @@ class FortifyServiceProvider extends ServiceProvider
                     $user = $request->user();
 
                     $targetUrl = match (true) {
-                        $user?->hasRole(UserRole::Admin->value) || $user?->role === UserRole::Admin => route('admin.dashboard'),
-                        $user?->hasRole(UserRole::Mentor->value) || $user?->role === UserRole::Mentor => route('mentor.dashboard'),
-                        $user?->hasRole(UserRole::Siswa->value) || $user?->role === UserRole::Siswa => route('siswa.dashboard'),
-                        default => route('dashboard'),
+                        $user?->hasRole(UserRole::Admin->value) || $user?->role === UserRole::Admin => route('staf.admin'),
+                        $user?->hasRole(UserRole::Mentor->value) || $user?->role === UserRole::Mentor => route('staf.mentor.index'),
+                        $user?->hasRole(UserRole::Siswa->value) || $user?->role === UserRole::Siswa => route('app.dashboard'),
+                        default => route('app.dashboard'),
                     };
 
                     return $request->wantsJson()
@@ -83,7 +83,7 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureViews(): void
     {
-        Fortify::loginView(fn () => view('pages::auth.login'));
+        Fortify::loginView(fn () => view('public.login'));
         Fortify::verifyEmailView(fn () => view('pages::auth.verify-email'));
         Fortify::twoFactorChallengeView(fn () => view('pages::auth.two-factor-challenge'));
         Fortify::confirmPasswordView(fn () => view('pages::auth.confirm-password'));

@@ -27,7 +27,7 @@ class AuthenticationTest extends TestCase
             'password' => 'password',
         ]);
 
-        $response->assertRedirect(route('siswa.dashboard', absolute: false));
+        $response->assertRedirect(route('app.dashboard', absolute: false));
 
         $this->assertAuthenticated();
     }

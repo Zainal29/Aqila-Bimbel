@@ -2,7 +2,6 @@
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Admin\PaymentVerificationController;
-use App\Http\Controllers\AuthPortalController;
 use App\Http\Controllers\MentorSessionController;
 use App\Http\Controllers\PrivateDocumentController;
 use App\Http\Controllers\PublicEnrollmentController;
@@ -40,11 +39,6 @@ Route::post('/daftar/match-mentors', [PublicEnrollmentController::class, 'matchM
 Route::post('/daftar/submit', [PublicEnrollmentController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('enrollment.store');
-
-// Auth Portal (/login, /logout)
-Route::get('/login', [AuthPortalController::class, 'showLogin'])->middleware('guest')->name('login');
-Route::post('/login', [AuthPortalController::class, 'login'])->middleware('guest')->name('login.attempt');
-Route::post('/logout', [AuthPortalController::class, 'logout'])->middleware('auth')->name('logout');
 
 // Portal Siswa (/app)
 Route::middleware(['auth', 'role:siswa'])->prefix('app')->name('app.')->group(function (): void {

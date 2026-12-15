@@ -13,7 +13,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('login.attempt') }}" style="display:grid;gap:14px;">
+            <form method="POST" action="{{ route('login.store') }}" style="display:grid;gap:14px;">
                 @csrf
                 <div>
                     <label for="email" style="display:block;font-size:12px;font-weight:600;margin-bottom:6px;">Email</label>

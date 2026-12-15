@@ -362,6 +362,6 @@ test('sweep expired locks command releases expired soft locks and public pages r
     $this->get(route('home'))->assertOk();
     $this->get(route('program'))->assertOk();
     $this->get(route('live-gps'))->assertOk();
-    $this->get(route('testimoni'))->assertOk();
+    $this->get(route('testimoni'))->assertRedirect('/#testimoni');
     $this->get(route('daftar'))->assertOk();
 });

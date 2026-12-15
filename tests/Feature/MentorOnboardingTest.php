@@ -38,17 +38,17 @@ test('login redirects users based on their role and routes enforce spatie rbac',
     $siswa->assignRole(UserRole::Siswa->value);
 
     $this->post('/login', ['email' => $admin->email, 'password' => 'password'])
-        ->assertRedirect(route('admin.dashboard'));
+        ->assertRedirect(route('staf.admin'));
     $this->get('/mentor/dashboard')->assertForbidden();
     $this->post('/logout');
 
     $this->post('/login', ['email' => $mentor->email, 'password' => 'password'])
-        ->assertRedirect(route('mentor.dashboard'));
+        ->assertRedirect(route('staf.mentor.index'));
     $this->get('/admin/verifikasi-mitra')->assertForbidden();
     $this->post('/logout');
 
     $this->post('/login', ['email' => $siswa->email, 'password' => 'password'])
-        ->assertRedirect(route('siswa.dashboard'));
+        ->assertRedirect(route('app.dashboard'));
     $this->get('/admin/dashboard')->assertForbidden();
 });
 
